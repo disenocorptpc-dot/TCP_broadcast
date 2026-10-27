@@ -10,72 +10,73 @@
     <meta http-equiv="Expires" content="0">
     <title>Broadcast Command Center</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Public+Sans:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap');
 
         :root {
             --bg-color: #081119;
-            --glass-bg: rgba(13, 27, 40, 0.6);
-            --glass-border: rgba(184, 143, 105, 0.1);
+            --glass-bg: rgba(13, 27, 40, 0.88);
+            --glass-border: rgba(184, 143, 105, 0.28);
             --accent: #B88F69;
             --accent-glow: rgba(184, 143, 105, 0.4);
             --text-main: #EDECE4;
-            --text-muted: rgba(237, 236, 228, 0.5);
+            --text-muted: #95A4B2;
             --danger: #dc2626;
-            --success: #66c5ac;
+            --success: #4ade80;
             --marine: #0D1B28;
+            --pulse-green: #4ade80;
+            --pulse-amber: #ffb020;
+            --pulse-purple: #c084fc;
+            --pulse-red: #ff4a5a;
+            --marine-cyan: #38bdf8;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            user-select: none;
         }
 
         body {
-            font-family: 'Public Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Public Sans', sans-serif;
             background-color: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 22% 5%, rgba(184, 143, 105, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.05) 0%, transparent 45%);
             color: var(--text-main);
             height: 100vh;
             display: grid;
-            grid-template-columns: 1.2fr 320px 320px;
-            grid-template-rows: 70px 1fr 70px;
+            grid-template-columns: 3fr 1fr 1fr;
+            grid-template-rows: 68px 1fr 68px;
             overflow: hidden;
         }
 
-        /* --- MAIN VIDEO AREA --- */
-        .main-content {
-            grid-column: 1 / 2;
-            grid-row: 2 / 3;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
+        /* --- TOP HEADER BAR (Stitch Clean Broadcast Header) --- */
         .app-header {
             grid-column: 1 / 4;
             grid-row: 1 / 2;
-            background-color: var(--marine);
+            background-color: rgba(7, 14, 21, 0.95);
+            border-bottom: 1px solid rgba(184, 143, 105, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             color: white;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 40px;
+            padding: 0 32px;
+            z-index: 20;
         }
 
         .header-left {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 22px;
         }
 
-        .header-left h1 {
-            font-family: 'Public Sans', sans-serif;
-            font-size: 1.5rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            font-weight: 800;
-            margin: 0;
+        .header-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(184, 143, 105, 0.3);
         }
 
         .header-right {
@@ -87,28 +88,55 @@
             letter-spacing: 1px;
         }
 
-        .header-right strong {
-            font-size: 1.1rem;
-            color: white;
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            background: rgba(69, 10, 10, 0.55);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
             font-weight: 700;
+            letter-spacing: 0.14em;
+            color: #f87171;
+            text-transform: uppercase;
         }
 
-        .live-badge {
-            background-color: var(--danger);
-            color: white;
-            padding: 8px 18px;
-            border-radius: 8px;
-            font-size: 1.4rem;
-            font-weight: bold;
-            letter-spacing: 2px;
-            animation: pulse 2s infinite;
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+            animation: livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.92); }
+        }
+
+        /* --- MAIN STAGE + HORIZONTAL PULSE STRIP --- */
+        .main-content {
+            grid-column: 1 / 2;
+            grid-row: 2 / 3;
+            padding: 22px 10px 22px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 0;
+            overflow: hidden;
         }
 
         .video-container {
-            flex-grow: 1;
-            border-radius: 20px;
+            flex: 1;
+            min-height: 0;
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--glass-border);
+            border: 1px solid rgba(184, 143, 105, 0.4);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
             position: relative;
             background: #000;
         }
@@ -122,122 +150,164 @@
             border: none;
         }
 
-        /* --- SIDEBAR DASHBOARD --- */
+        /* --- SIDEBAR COLUMNS --- */
         .sidebar {
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-left: 1px solid var(--glass-border);
-            padding: 20px;
+            background: transparent;
+            border-left: none;
             display: flex;
             flex-direction: column;
             gap: 16px;
-            overflow-y: auto;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .sidebar::-webkit-scrollbar {
-            display: none;
+            min-height: 0;
+            overflow: hidden;
         }
 
         #sidebar-1 {
             grid-column: 2 / 3;
             grid-row: 2 / 3;
+            padding: 22px 10px;
         }
 
         #sidebar-2 {
             grid-column: 3 / 4;
             grid-row: 2 / 3;
+            padding: 22px 24px 22px 10px;
         }
 
+        /* --- STITCH FROSTED PANELS & WIDGETS --- */
         .widget {
-            background: rgba(13, 27, 40, 0.6);
+            background: linear-gradient(135deg, rgba(13, 27, 40, 0.88) 0%, rgba(9, 20, 31, 0.94) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 18px;
+            border-radius: 16px;
+            padding: 18px 20px;
             transition: all 0.3s ease;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-        }
-
-        .widget:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
-            border-color: rgba(184, 143, 105, 0.4);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
         }
 
         .widget h2,
         .widget h3 {
-            font-family: 'Public Sans', sans-serif;
-            font-size: 0.78rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.76rem;
             font-weight: 800;
             color: var(--accent);
             margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(184, 143, 105, 0.2);
             text-transform: uppercase;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.14em;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        /* Pulse Status Colors */
-        .pulse-red { color: #ff4a5a; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .pulse-blue { color: #4fa8ff; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .pulse-purple { color: #c084fc; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .pulse-orange { color: #ffb020; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-        .pulse-card-row {
-            transition: all 0.2s ease-in-out;
-        }
-        .pulse-card-row:hover {
-            transform: translateX(4px);
-            filter: brightness(1.2);
+        .frosted-subcard {
+            background: rgba(14, 29, 44, 0.55);
+            border: 1px solid rgba(184, 143, 105, 0.16);
+            border-radius: 12px;
         }
 
-        .module-item {
-            margin-bottom: 8px;
+        /* --- HORIZONTAL PULSE STRIP UNDER CAROUSEL --- */
+        #pulse-status-widget {
+            flex-shrink: 0;
+            padding: 14px 18px;
+            border-top: 2px solid var(--accent);
         }
-        .module-header {
+
+        .pulse-strip-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            font-size: 0.7rem;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 3px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            justify-content: space-between;
+            margin-bottom: 11px;
+            padding: 0 2px;
         }
-        .module-bar-container {
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 3px;
+
+        .pulse-strip-header h2 {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .pulse-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .pulse-kpi-card {
+            position: relative;
             overflow: hidden;
+            background: rgba(14, 29, 44, 0.55);
+            border: 1px solid rgba(184, 143, 105, 0.16);
+            border-radius: 12px;
+            padding: 12px 14px 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
-        .module-bar-fill {
-            height: 100%;
-            background: var(--accent);
-            width: 0%;
-            border-radius: 3px;
-            transition: width 1s ease-in-out;
+
+        .pulse-kpi-card.kpi-active {
+            border-color: rgba(74, 222, 128, 0.25);
+            background: rgba(74, 222, 128, 0.04);
         }
+
+        .pulse-kpi-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+        }
+
+        .pulse-kpi-title {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .pulse-kpi-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pulse-kpi-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.9rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        /* Pulse Status Colors */
+        .pulse-green { color: #4ade80; text-shadow: 0 0 12px rgba(74, 222, 128, 0.35); }
+        .pulse-red { color: #ff4a5a; text-shadow: 0 0 12px rgba(255, 74, 90, 0.3); }
+        .pulse-blue { color: #4fa8ff; }
+        .pulse-purple { color: #c084fc; text-shadow: 0 0 12px rgba(192, 132, 252, 0.3); }
+        .pulse-orange { color: #ffb020; text-shadow: 0 0 12px rgba(255, 176, 32, 0.3); }
+
         .metrics-last-update {
-            font-size: 0.55rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
             color: var(--text-muted);
             text-align: right;
-            margin-top: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            opacity: 0.6;
+            letter-spacing: 0.02em;
         }
 
         /* --- SALA DE JUNTAS (HÍBRIDO: DOOR SIGN + SLIDE CARROUSEL) --- */
         #meeting-room-widget {
-            padding: 14px 16px;
+            padding: 18px 20px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
+            flex-shrink: 0;
             transition: all 0.3s ease;
         }
 
@@ -254,8 +324,8 @@
 
         .mr-icon-box svg,
         .mr-icon-box i {
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             stroke-width: 2.2px;
             display: block;
         }
@@ -263,39 +333,42 @@
         .mr-door-sign {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 10px;
         }
 
         .mr-door-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(184, 143, 105, 0.2);
         }
 
         .mr-door-title {
-            font-size: 0.72rem;
+            font-size: 0.76rem;
             font-weight: 800;
             color: var(--accent);
-            letter-spacing: 1px;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
         }
 
         /* Módulo 1: Estado y Usuario */
         .mr-status-card {
-            border-radius: 8px;
-            padding: 10px 12px;
+            border-radius: 12px;
+            padding: 14px 16px;
             transition: all 0.3s ease;
         }
 
         .mr-status-card.free {
-            background: linear-gradient(135deg, rgba(74, 222, 128, 0.1) 0%, rgba(13, 27, 40, 0.55) 100%);
-            border: 1.5px solid rgba(74, 222, 128, 0.35);
+            background: linear-gradient(135deg, rgba(12, 46, 36, 0.9) 0%, rgba(8, 31, 24, 0.95) 100%);
+            border: 1px solid rgba(74, 222, 128, 0.4);
+            box-shadow: 0 0 25px rgba(74, 222, 128, 0.12);
         }
 
         .mr-status-card.busy {
-            background: linear-gradient(135deg, rgba(220, 38, 38, 0.28) 0%, rgba(13, 27, 40, 0.7) 100%);
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.45) 0%, rgba(13, 27, 40, 0.9) 100%);
             border: 1.5px solid rgba(255, 74, 90, 0.75);
-            box-shadow: 0 0 18px rgba(220, 38, 38, 0.35), inset 0 0 15px rgba(220, 38, 38, 0.15);
+            box-shadow: 0 0 22px rgba(220, 38, 38, 0.35), inset 0 0 15px rgba(220, 38, 38, 0.15);
             animation: mrPulseRedBorder 2s infinite alternate ease-in-out;
         }
 
@@ -305,24 +378,24 @@
         }
 
         .mr-door-state {
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             font-weight: 800;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .mr-door-state.free { color: #4ade80; }
         .mr-door-state.busy { color: #ff6b7b; }
 
         .mr-user-title {
-            font-size: 1.35rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: #ffffff;
-            line-height: 1.2;
-            margin-top: 4px;
+            line-height: 1.25;
+            margin-top: 8px;
             text-shadow: 0 0 12px rgba(255, 74, 90, 0.35);
             overflow: hidden;
             text-overflow: ellipsis;
@@ -334,13 +407,13 @@
             color: #ffffff;
         }
 
-        /* Módulo Siguiente (Recuadro Azul) */
+        /* Módulo Siguiente (Recuadro Azul / Cyan) */
         .mr-next-card {
-            background: linear-gradient(135deg, rgba(20, 50, 85, 0.45) 0%, rgba(10, 22, 35, 0.75) 100%);
-            border: 1.5px solid rgba(56, 189, 248, 0.5);
-            box-shadow: 0 0 16px rgba(37, 99, 235, 0.2);
-            border-radius: 8px;
-            padding: 9px 12px;
+            background: rgba(11, 25, 41, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+            border-radius: 12px;
+            padding: 11px 14px;
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -354,19 +427,19 @@
         }
 
         .mr-next-label {
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             font-weight: 800;
             color: #ffffff;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.04em;
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
         .mr-next-user {
-            font-size: 0.86rem;
-            font-weight: 800;
+            font-size: 0.8rem;
+            font-weight: 700;
             color: #7dd3fc;
             white-space: nowrap;
             overflow: hidden;
@@ -374,45 +447,7 @@
             max-width: 140px;
         }
 
-        /* Módulo Disponibilidad (Recuadro Verde al Final) */
-        .mr-avail-card {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(10, 22, 35, 0.75) 100%);
-            border: 1.5px solid rgba(74, 222, 128, 0.65);
-            box-shadow: 0 0 16px rgba(74, 222, 128, 0.25);
-            border-radius: 8px;
-            padding: 10px 12px;
-            text-align: center;
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: #86efac;
-            text-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
-            letter-spacing: 0.3px;
-            line-height: 1.2;
-        }
-
-        .mr-sim-dots {
-            display: flex;
-            gap: 4px;
-        }
-
-        .mr-dot-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-muted);
-            font-size: 0.55rem;
-            padding: 2px 5px;
-            border-radius: 3px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        .mr-dot-btn.active {
-            background: var(--accent);
-            color: #081119;
-            border-color: var(--accent);
-        }
-
-        /* --- CAROUSEL SLIDE (PANTALLA COMPLETA 1.2fr) --- */
+        /* --- CAROUSEL SLIDE (DENTRO DE VIDEO CONTAINER) --- */
         #meeting-room-slide {
             position: absolute;
             top: 0;
@@ -424,7 +459,7 @@
             pointer-events: none;
             transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
             background: #060d14;
-            padding: 28px 36px;
+            padding: 22px 28px;
             display: flex;
             flex-direction: column;
             box-sizing: border-box;
@@ -468,15 +503,15 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(184, 143, 105, 0.22);
-            padding-bottom: 14px;
-            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(184, 143, 105, 0.25);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
         }
 
         .mr-slide-badge {
-            padding: 8px 22px;
+            padding: 7px 18px;
             border-radius: 9999px;
-            font-size: 0.92rem;
+            font-size: 0.85rem;
             font-weight: 800;
             letter-spacing: 1.5px;
             text-transform: uppercase;
@@ -489,8 +524,8 @@
         }
 
         .mr-status-dot {
-            width: 9px;
-            height: 9px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
             display: inline-block;
             flex-shrink: 0;
@@ -534,23 +569,23 @@
             position: relative;
             z-index: 3;
             display: grid;
-            grid-template-columns: 430px 1fr;
-            gap: 24px;
+            grid-template-columns: 390px 1fr;
+            gap: 20px;
             flex: 1;
             min-height: 0;
         }
 
         .mr-slide-hero {
-            background: linear-gradient(135deg, rgba(8, 17, 25, 0.90) 0%, rgba(13, 27, 40, 0.80) 100%);
+            background: linear-gradient(135deg, rgba(13, 27, 40, 0.90) 0%, rgba(9, 20, 31, 0.94) 100%);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(184, 143, 105, 0.25);
+            border: 1px solid rgba(184, 143, 105, 0.28);
             border-radius: 16px;
-            padding: 24px 26px;
+            padding: 18px 22px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
         }
 
         .mr-progress-track {
@@ -559,7 +594,7 @@
             background: rgba(255, 255, 255, 0.1);
             border-radius: 9999px;
             overflow: hidden;
-            margin: 12px 0 8px 0;
+            margin: 10px 0 6px 0;
             position: relative;
         }
 
@@ -574,91 +609,118 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 12px;
+            padding: 4px 11px;
             border-radius: 8px;
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 700;
             letter-spacing: 0.5px;
         }
 
         .mr-slide-schedule-box {
-            background: linear-gradient(135deg, rgba(8, 17, 25, 0.86) 0%, rgba(13, 27, 40, 0.74) 100%);
+            background: linear-gradient(135deg, rgba(13, 27, 40, 0.88) 0%, rgba(9, 20, 31, 0.92) 100%);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(184, 143, 105, 0.20);
+            border: 1px solid rgba(184, 143, 105, 0.24);
             border-radius: 16px;
-            padding: 22px 26px;
+            padding: 18px 22px;
             display: flex;
             flex-direction: column;
             min-height: 0;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
         }
 
         .mr-slide-timeline-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             overflow-y: auto;
             flex: 1;
-            margin-top: 14px;
-            padding-right: 6px;
+            margin-top: 12px;
+            padding-right: 4px;
         }
 
         .mr-slide-row {
             display: flex;
             align-items: center;
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(14, 29, 44, 0.55);
+            border: 1px solid rgba(184, 143, 105, 0.16);
             border-radius: 12px;
-            padding: 14px 20px;
-            gap: 18px;
+            padding: 11px 16px;
+            gap: 16px;
             transition: all 0.25s ease;
         }
 
         .mr-slide-row.current {
-            background: linear-gradient(90deg, rgba(255, 74, 90, 0.16) 0%, rgba(255, 74, 90, 0.04) 100%);
-            border-color: rgba(255, 74, 90, 0.4);
+            background: linear-gradient(90deg, rgba(255, 74, 90, 0.18) 0%, rgba(255, 74, 90, 0.05) 100%);
+            border-color: rgba(255, 74, 90, 0.45);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         }
 
         .mr-slide-time-badge {
-            font-family: monospace;
+            font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             font-weight: 800;
             color: var(--accent);
-            min-width: 155px;
+            min-width: 145px;
             letter-spacing: 0.02em;
         }
 
         .mr-slide-info-title {
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: #ffffff;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
             line-height: 1.25;
         }
 
         .mr-slide-info-user {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: var(--text-muted);
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
-        /* Tasks Widget */
+        /* --- VACACIONES & CUMPLEAÑOS SUBCARDS (Stitch Style) --- */
+        #vacation-widget {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        #birthday-widget {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            border-bottom: 2px solid var(--pulse-amber);
+        }
+
+        .bday-today-card {
+            padding: 13px 15px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.2) 0%, rgba(184, 143, 105, 0.18) 55%, transparent 100%);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            margin-bottom: 14px;
+        }
+
         .task-list {
             list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         .task-item {
             display: flex;
             align-items: center;
-            gap: 18px;
-            margin-bottom: 18px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 12px;
+            padding: 11px 14px;
+            background: rgba(14, 29, 44, 0.55);
+            border: 1px solid rgba(184, 143, 105, 0.16);
+            border-radius: 12px;
             min-width: 0;
             overflow: hidden;
         }
@@ -671,41 +733,38 @@
             white-space: normal;
         }
 
-        .task-item:last-child {
-            margin: 0;
-            padding: 0;
-            border: none;
-        }
-
         .status-dot {
-            width: 20px;
-            height: 20px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
+            flex-shrink: 0;
         }
 
         .status-dot.pending {
             background: #B88F69;
+            box-shadow: 0 0 8px rgba(184, 143, 105, 0.6);
         }
 
         .status-dot.urgent {
             background: var(--danger);
+            box-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
         }
 
         .status-dot.done {
             background: var(--success);
+            box-shadow: 0 0 8px #4ade80;
         }
 
-        /* --- BOTTOM TICKER --- */
         /* --- BOTTOM TICKER (STITCH CONTINUOUS BROADCAST ARCHITECTURE) --- */
         .ticker-bar {
             grid-column: 1 / 4;
             grid-row: 3 / 4;
-            background: #070b14;
+            background: #0D1B28;
             display: flex;
             align-items: stretch;
             position: relative;
-            z-index: 10;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 20;
+            border-top: 1px solid rgba(184, 143, 105, 0.3);
             overflow: hidden;
             height: 100%;
         }
@@ -716,21 +775,21 @@
         }
 
         .ticker-label {
-            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-            color: #070b14;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 900;
-            font-size: 1.15rem;
-            padding: 0 28px;
+            background: linear-gradient(90deg, #B88F69 0%, #a37b56 100%);
+            color: #081119;
+            font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            font-size: 1.25rem;
+            padding: 0 32px;
             display: flex;
             align-items: center;
             gap: 12px;
             white-space: nowrap;
             flex-shrink: 0;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 0.12em;
             z-index: 2;
-            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
+            box-shadow: 8px 0 25px rgba(0, 0, 0, 0.5);
             transition: all 0.3s ease;
         }
 
@@ -739,7 +798,7 @@
             width: 22px;
             height: 22px;
             stroke-width: 2.5px;
-            color: #070b14;
+            color: #081119;
         }
 
         .ticker-bar.alert-mode .ticker-label {
@@ -758,7 +817,7 @@
             display: flex;
             align-items: center;
             position: relative;
-            background: #080c16;
+            background: #0D1B28;
         }
 
         /* Seamless Infinite Ticker Track (0% to -50%) */
@@ -780,10 +839,10 @@
             gap: 22px;
             padding-right: 48px;
             white-space: nowrap;
-            font-family: 'Space Grotesk', 'Public Sans', sans-serif;
-            font-size: 1.25rem;
+            font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
             font-weight: 600;
-            color: #cbd5e1;
+            color: #EDECE4;
         }
 
         .ticker-segment .mr-icon-box {
@@ -808,9 +867,9 @@
 
         /* Modular Ticker Tokens & Badges */
         .ticker-token-sep {
-            color: rgba(255, 255, 255, 0.25);
+            color: rgba(184, 143, 105, 0.45);
             font-weight: 800;
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             user-select: none;
             padding: 0 4px;
         }
@@ -819,15 +878,15 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            font-size: 1.10rem;
+            font-size: 1.08rem;
             font-weight: 800;
             letter-spacing: 1px;
             text-transform: uppercase;
         }
 
         .ticker-token-badge .mr-status-dot {
-            width: 11px;
-            height: 11px;
+            width: 10px;
+            height: 10px;
         }
 
         .ticker-token-badge.busy {
@@ -841,7 +900,7 @@
         .ticker-token-user {
             color: #fbbf24;
             font-weight: 800;
-            font-size: 1.20rem;
+            font-size: 1.15rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             display: inline-flex;
@@ -852,7 +911,7 @@
         .ticker-token-title {
             color: #ffffff;
             font-weight: 700;
-            font-size: 1.22rem;
+            font-size: 1.18rem;
             text-transform: uppercase;
             letter-spacing: 0.3px;
         }
@@ -863,9 +922,10 @@
             gap: 6px;
             padding: 4px 12px;
             border-radius: 6px;
-            font-size: 0.98rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.92rem;
             font-weight: 800;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
             font-variant-numeric: tabular-nums;
         }
@@ -891,7 +951,7 @@
         .ticker-token-next {
             color: #38bdf8;
             font-weight: 800;
-            font-size: 1.18rem;
+            font-size: 1.15rem;
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -899,9 +959,9 @@
         }
 
         .ticker-token-pill.info {
-            background: rgba(56, 189, 248, 0.18);
-            border: 1px solid rgba(56, 189, 248, 0.45);
-            color: #7dd3fc;
+            background: rgba(184, 143, 105, 0.22);
+            border: 1px solid rgba(184, 143, 105, 0.45);
+            color: #B88F69;
         }
 
         .ticker-token-pill.alert {
@@ -917,38 +977,14 @@
         }
 
         .ticker-token-text {
-            color: #e2e8f0;
+            color: #EDECE4;
             font-weight: 600;
-            font-size: 1.20rem;
-        }
-
-        .ticker-manager-alert {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 100%;
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: white;
-            text-transform: uppercase;
-            white-space: nowrap;
-            padding: 0 20px;
-            animation: pulse 2s infinite;
+            font-size: 1.18rem;
         }
 
         @keyframes pulse {
-            0% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-
-            100% {
-                opacity: 1;
-            }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
         }
 
         /* --- CELEBRATION OVERLAY --- */
@@ -958,8 +994,8 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(10px);
+            background: rgba(8, 17, 25, 0.88);
+            backdrop-filter: blur(14px);
             z-index: 9999;
             display: flex;
             align-items: center;
@@ -977,8 +1013,8 @@
         }
 
         #celebration-msg {
-            font-family: 'Public Sans', sans-serif;
-            font-size: 7.5rem;
+            font-family: 'Plus Jakarta Sans', 'Public Sans', sans-serif;
+            font-size: 7rem;
             font-weight: 900;
             color: #EDECE4;
             text-align: center;
@@ -989,9 +1025,7 @@
         }
 
         @keyframes popIn {
-            to {
-                transform: scale(1);
-            }
+            to { transform: scale(1); }
         }
 
         @keyframes pulseCelebration {
@@ -999,7 +1033,6 @@
                 transform: scale(1);
                 filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.6));
             }
-
             100% {
                 transform: scale(1.08) rotate(1deg);
                 filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.85));
@@ -1035,12 +1068,8 @@
         }
 
         @keyframes emergencyPulseGlow {
-            0%, 100% {
-                box-shadow: inset 0 0 80px rgba(220, 38, 38, 0.4);
-            }
-            50% {
-                box-shadow: inset 0 0 160px rgba(239, 68, 68, 0.85);
-            }
+            0%, 100% { box-shadow: inset 0 0 80px rgba(220, 38, 38, 0.4); }
+            50% { box-shadow: inset 0 0 160px rgba(239, 68, 68, 0.85); }
         }
 
         .emergency-hazard-bar {
@@ -1080,7 +1109,7 @@
         .emergency-badge {
             background: #ef4444;
             color: #ffffff;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
             font-weight: 900;
             font-size: 1.05rem;
             letter-spacing: 2px;
@@ -1099,8 +1128,8 @@
         }
 
         .emergency-meta-right {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
             color: #fca5a5;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -1113,9 +1142,9 @@
             background: rgba(255, 255, 255, 0.15);
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             color: #ffffff;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             letter-spacing: 1px;
             padding: 7px 16px;
             border-radius: 8px;
@@ -1178,7 +1207,7 @@
         }
 
         .emergency-title {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
             font-size: 4.5rem;
             font-weight: 900;
             color: #ffffff;
@@ -1190,7 +1219,7 @@
         }
 
         .emergency-subtitle {
-            font-family: 'Public Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.65rem;
             font-weight: 700;
             color: #fca5a5;
@@ -1203,8 +1232,8 @@
             border: 2px solid rgba(239, 68, 68, 0.7);
             padding: 8px 24px;
             border-radius: 40px;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
             font-weight: 800;
             color: #ffffff;
             display: inline-flex;
@@ -1248,8 +1277,8 @@
         }
 
         .emergency-card-header h3 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.30rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.25rem;
             font-weight: 800;
             color: #ffffff;
             text-transform: uppercase;
@@ -1269,8 +1298,8 @@
             display: flex;
             align-items: flex-start;
             gap: 14px;
-            font-family: 'Public Sans', sans-serif;
-            font-size: 1.10rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.1rem;
             color: #f1f5f9;
             line-height: 1.35;
         }
@@ -1279,7 +1308,7 @@
             background: #ef4444;
             color: #ffffff;
             font-weight: 900;
-            font-size: 0.90rem;
+            font-size: 0.9rem;
             width: 24px;
             height: 24px;
             border-radius: 50%;
@@ -1341,7 +1370,7 @@
             inset: 0;
             z-index: 2;
             pointer-events: none;
-            background: radial-gradient(circle at 50% 35%, rgba(0, 0, 0, 0) 0%, rgba(8, 17, 25, 0.3) 65%, rgba(8, 17, 25, 0.75) 100%);
+            background: radial-gradient(circle at 50% 35%, rgba(0, 0, 0, 0) 0%, rgba(8, 17, 25, 0.3) 65%, rgba(8, 17, 25, 0.78) 100%);
         }
 
         /* Top Progress & HUD Bar */
@@ -1349,7 +1378,7 @@
             position: relative;
             z-index: 4;
             width: 100%;
-            padding: 22px 28px 0 28px;
+            padding: 20px 26px 0 26px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -1381,10 +1410,10 @@
             gap: 8px;
             padding: 6px 14px;
             border-radius: 9999px;
-            background: rgba(8, 17, 25, 0.78);
+            background: rgba(8, 17, 25, 0.82);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(184, 143, 105, 0.25);
+            border: 1px solid rgba(184, 143, 105, 0.35);
             font-size: 0.72rem;
             font-weight: 800;
             color: var(--accent);
@@ -1399,11 +1428,11 @@
             gap: 6px;
             padding: 6px 16px;
             border-radius: 9999px;
-            background: rgba(8, 17, 25, 0.78);
+            background: rgba(8, 17, 25, 0.82);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(184, 143, 105, 0.2);
-            font-family: 'Public Sans', sans-serif;
+            border: 1px solid rgba(184, 143, 105, 0.3);
+            font-family: 'JetBrains Mono', monospace;
             font-size: 0.8rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
@@ -1418,59 +1447,6 @@
 
         .gallery-counter-badge .counter-total {
             color: var(--text-muted);
-        }
-
-        /* Floating Editorial Glass Card */
-        .gallery-card-wrapper {
-            position: relative;
-            z-index: 4;
-            width: 100%;
-            padding: 0 28px 26px 28px;
-            box-sizing: border-box;
-            display: flex;
-            align-items: flex-end;
-        }
-
-        .gallery-editorial-card {
-            width: 100%;
-            max-width: 780px;
-            background: linear-gradient(135deg, rgba(8, 17, 25, 0.9) 0%, rgba(13, 27, 40, 0.76) 100%);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(184, 143, 105, 0.22);
-            border-radius: 16px;
-            padding: 22px 28px;
-            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
-            box-sizing: border-box;
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-        }
-
-        .gallery-editorial-card.slide-transitioning {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-
-        .gallery-meta-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 10px;
-        }
-
-        .gallery-author-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 12px;
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 800;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: #ffffff;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
         .gallery-dots {
@@ -1494,141 +1470,154 @@
             box-shadow: 0 0 8px rgba(184, 143, 105, 0.6);
         }
 
-        .gallery-title-text {
-            font-family: 'Space Grotesk', 'Public Sans', sans-serif;
-            font-size: 2.5rem;
-            font-weight: 800;
-            color: #ffffff;
-            line-height: 1.15;
-            letter-spacing: -0.01em;
-            margin: 0 0 8px 0;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+        /* --- RELOJES & CLIMA WIDGET (Stitch V3 Style) --- */
+        #clocks-widget {
+            flex-shrink: 0;
         }
 
-        .gallery-desc-text {
-            font-family: 'Public Sans', sans-serif;
-            font-size: 1.15rem;
-            color: rgba(237, 236, 228, 0.9);
-            font-weight: 400;
-            line-height: 1.45;
-            margin: 0;
-            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-        }
-
-        /* Clock & Weather Widget */
         #clock {
-            font-family: 'Public Sans', sans-serif;
-            font-size: 4rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            font-size: 2.35rem;
             font-weight: 800;
             text-align: center;
-            color: var(--text-main);
+            color: #ffffff;
             white-space: nowrap;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-            background: rgba(37, 77, 110, 0.05);
-            padding: 10px;
+            letter-spacing: 0.04em;
+            margin: 10px 0 12px 0;
+            background: rgba(37, 77, 110, 0.18);
+            border: 1px solid rgba(184, 143, 105, 0.25);
+            padding: 10px 14px;
             border-radius: 12px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.18);
+            line-height: 1.1;
         }
 
         .world-clocks {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 25px;
-            border-top: 1px solid var(--glass-border);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
 
         .world-clock {
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 11px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .world-clock-top {
+            display: flex;
             align-items: center;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 0.75rem 1rem;
-            border-radius: 8px;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .wc-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
             transition: all 0.2s ease;
         }
 
-        .world-clock:hover {
-            border-color: var(--accent);
-        }
-
         .world-clock.working {
-            border: 1px solid var(--text-main);
-            background: rgba(37, 77, 110, 1);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            background: rgba(37, 77, 110, 0.8);
+            border: 1px solid rgba(237, 236, 228, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
         .world-clock.working .wc-label {
-            color: rgba(237, 236, 228, 0.8);
+            color: rgba(237, 236, 228, 0.9);
         }
 
         .world-clock.working .wc-time {
-            color: #EDECE4;
+            color: #ffffff;
+        }
+
+        .world-clock.working .wc-dot {
+            background: #38bdf8;
+            box-shadow: 0 0 6px #38bdf8;
         }
 
         .world-clock.off-hours {
-            border: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.4);
+            background: rgba(11, 22, 34, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: none;
         }
 
         .world-clock.off-hours .wc-label {
-            color: var(--text-muted);
+            color: rgba(255, 255, 255, 0.5);
         }
 
         .world-clock.off-hours .wc-time {
-            color: var(--text-muted);
+            color: rgba(255, 255, 255, 0.5);
         }
 
         .world-clock .wc-label {
-            display: inline-block;
-            font-size: 0.9rem;
-            color: var(--text-main);
+            font-size: 0.68rem;
             text-transform: uppercase;
             font-weight: 800;
+            letter-spacing: 0.04em;
         }
 
         .world-clock .wc-time {
-            display: inline-block;
-            font-size: 1.3rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.98rem;
             font-weight: 800;
-            font-family: 'Public Sans', sans-serif;
-            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
         }
 
+        /* Cute Stitch Weather Strip */
         .weather-mini {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, rgba(184, 143, 105, 0.16) 0%, rgba(56, 189, 248, 0.1) 100%);
+            border: 1px solid rgba(184, 143, 105, 0.32);
             display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
-            gap: 5px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 1rem;
-            border-radius: 8px;
+            justify-content: space-between;
             transition: all 0.2s ease;
         }
 
-        .weather-mini:hover {
-            border-color: var(--accent);
+        .weather-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .weather-mini .temp {
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: var(--text-main);
+        .weather-emoji {
+            font-size: 1.35rem;
             line-height: 1;
         }
 
         .weather-mini .cond {
-            font-size: 0.8rem;
-            color: var(--text-muted);
+            font-size: 0.76rem;
+            color: var(--text-main);
             text-transform: uppercase;
             line-height: 1.2;
             font-weight: 800;
-            letter-spacing: 1px;
-            text-align: center;
+            letter-spacing: 0.06em;
+        }
+
+        .weather-city {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 1px;
+        }
+
+        .weather-mini .temp {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
         }
 
         /* Lucide Single-line Icon System */
@@ -1665,20 +1654,23 @@
 
 <body>
 
-    <!-- Header Global -->
+    <!-- 1. TOP HEADER BAR (Stitch Clean: LIVE + Divider + Palace Logo) -->
     <header class="app-header">
         <div class="header-left">
-            <span class="live-badge" style="display: inline-flex; align-items: center;"><i data-lucide="radio" style="width: 0.85em; height: 0.85em; margin-right: 4px;"></i>LIVE</span>
-            <img src="logo.svg" alt="The Palace Company" style="height: 17px; margin-left: 15px;">
+            <span class="live-badge">
+                <span class="live-dot"></span>
+                <span>LIVE</span>
+            </span>
+            <div class="header-divider"></div>
+            <img src="logo.svg" alt="The Palace Company" style="height: 19px; opacity: 0.95;">
         </div>
-        <div class="header-right">
-        </div>
+        <div class="header-right"></div>
     </header>
 
-    <!-- Main View Area -->
+    <!-- 2. LEFT MAIN STAGE + HORIZONTAL PULSE STRIP BELOW -->
     <main class="main-content">
 
-        <div class="video-container" style="position: relative;">
+        <div class="video-container">
             <div id="video-layer" style="transition: opacity 1.5s ease; width: 100%; height: 100%;">
                 <iframe id="main-video"
                     src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&controls=0&loop=1&playlist=jfKfPfyJRdk"
@@ -1711,13 +1703,13 @@
                 </div>
 
                 <!-- Bottom Full-Width Cinematic Fade with Large Typography -->
-                <div id="gallery-text-container" style="position: relative; z-index: 4; width: 100%; padding: 80px 48px 36px 48px; background: linear-gradient(to top, rgba(4, 9, 14, 0.96) 0%, rgba(4, 9, 14, 0.72) 55%, rgba(4, 9, 14, 0.25) 80%, transparent 100%); box-sizing: border-box; transition: opacity 0.3s ease;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                        <div id="gallery-author" style="display: none; padding: 6px 16px; border-radius: 9999px; font-weight: 800; font-size: 0.88rem; color: white; letter-spacing: 0.5px; text-transform: uppercase;"></div>
+                <div id="gallery-text-container" style="position: relative; z-index: 4; width: 100%; padding: 72px 36px 28px 36px; background: linear-gradient(to top, rgba(8, 17, 25, 0.96) 0%, rgba(8, 17, 25, 0.82) 55%, transparent 100%); box-sizing: border-box; transition: opacity 0.3s ease;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                        <div id="gallery-author" style="display: none; padding: 6px 14px; border-radius: 9999px; font-weight: 700; font-size: 0.78rem; color: #EDECE4; letter-spacing: 0.04em; backdrop-filter: blur(8px);"></div>
                         <div id="gallery-dots-container" class="gallery-dots"></div>
                     </div>
-                    <h1 id="gallery-title" style="font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 800; color: #ffffff; margin: 0 0 10px 0; line-height: 1.1; text-shadow: 0 4px 18px rgba(0,0,0,0.95); letter-spacing: -0.01em;"></h1>
-                    <p id="gallery-desc" style="font-family: 'Public Sans', sans-serif; font-size: 1.45rem; color: rgba(255,255,255,0.88); font-weight: 400; max-width: 92%; line-height: 1.4; text-shadow: 0 2px 10px rgba(0,0,0,0.9); margin: 0;"></p>
+                    <h1 id="gallery-title" style="font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif; font-size: 2.3rem; font-weight: 800; color: #ffffff; margin: 0 0 6px 0; line-height: 1.15; text-shadow: 0 4px 18px rgba(0,0,0,0.9); letter-spacing: 0.01em; text-transform: uppercase;"></h1>
+                    <p id="gallery-desc" style="font-family: 'Plus Jakarta Sans', 'Public Sans', sans-serif; font-size: 1.05rem; color: rgba(237, 236, 228, 0.88); font-weight: 400; max-width: 92%; line-height: 1.4; text-shadow: 0 2px 10px rgba(0,0,0,0.9); margin: 0;"></p>
                 </div>
             </div>
 
@@ -1728,11 +1720,11 @@
 
                 <div class="mr-slide-header">
                     <div>
-                        <div style="font-size: 0.8rem; font-weight: 800; color: var(--accent); letter-spacing: 2.5px; text-transform: uppercase; display: flex; align-items: center; gap: 8px;">
+                        <div style="font-size: 0.74rem; font-weight: 800; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: 8px;">
                             <i data-lucide="building" style="width: 1.1em; height: 1.1em;"></i>
                             <span>THE PALACE COMPANY · PULSE CORPORATE OPS</span>
                         </div>
-                        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.6rem; font-weight: 800; color: #ffffff; margin-top: 4px; letter-spacing: 0.5px;">SALA DE JUNTAS EJECUTIVA</h2>
+                        <h2 style="font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif; font-size: 2.1rem; font-weight: 800; color: #ffffff; margin-top: 3px; letter-spacing: 0.5px;">SALA DE JUNTAS EJECUTIVA</h2>
                     </div>
                     <div id="mr-slide-badge" class="mr-slide-badge free">
                         <!-- Se inyecta dinámicamente -->
@@ -1747,12 +1739,12 @@
 
                     <!-- Columna Derecha: Agenda Completa -->
                     <div class="mr-slide-schedule-box">
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 12px;">
-                            <span style="font-size: 1.05rem; font-weight: 800; color: #ffffff; text-transform: uppercase; letter-spacing: 1.2px; display: inline-flex; align-items: center; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(184, 143, 105, 0.2); padding-bottom: 10px;">
+                            <span style="font-size: 0.95rem; font-weight: 800; color: #ffffff; text-transform: uppercase; letter-spacing: 1.2px; display: inline-flex; align-items: center; gap: 10px;">
                                 <i data-lucide="calendar-range" style="color: var(--accent); width: 1.15em; height: 1.15em;"></i>
                                 Agenda de Reuniones
                             </span>
-                            <span id="mr-slide-count-badge" style="font-size: 0.78rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; background: rgba(184, 143, 105, 0.15); border: 1px solid rgba(184, 143, 105, 0.3); padding: 4px 12px; border-radius: 9999px;">Hoy & Mañana</span>
+                            <span id="mr-slide-count-badge" style="font-size: 0.74rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; background: rgba(184, 143, 105, 0.15); border: 1px solid rgba(184, 143, 105, 0.3); padding: 4px 12px; border-radius: 9999px;">Hoy & Mañana</span>
                         </div>
                         <div class="mr-slide-timeline-list" id="mr-slide-timeline-list">
                             <!-- Se inyecta dinámicamente -->
@@ -1761,93 +1753,124 @@
                 </div>
             </div>
         </div>
-    </main>
 
-    <!-- Sidebar Dashboard 1 -->
-    <aside class="sidebar" id="sidebar-1">
-        <!-- Widget 1: Tareas por Estatus (Pulse) -->
+        <!-- TIRA INFERIOR BAJO EL CARRUSEL: TAREAS POR ESTATUS (PULSE) -->
         <div class="widget" id="pulse-status-widget">
-            <h2 style="display: flex; align-items: center; gap: 8px;"><i data-lucide="bar-chart-3" style="color: var(--accent); width: 1.1em; height: 1.1em;"></i> Tareas por Estatus</h2>
+            <div class="pulse-strip-header">
+                <h2>
+                    <span style="font-size: 0.95rem;">📈</span>
+                    <span>TAREAS POR ESTATUS (PULSE)</span>
+                </h2>
+                <div id="pulse-last-update" class="metrics-last-update">Actualizado: --:--</div>
+            </div>
             <div id="pulse-status-container">
                 <!-- Se inyecta dinámicamente -->
             </div>
         </div>
 
-        <!-- Widget 2: Sala de Juntas (Pulse) -->
+    </main>
+
+    <!-- 3. MIDDLE COLUMN: SALA DE JUNTAS (ARRIBA) + VACACIONES (ABAJO) -->
+    <aside class="sidebar" id="sidebar-1">
+        <!-- Top Card: Sala de Juntas (Pulse) -->
         <div class="widget" id="meeting-room-widget">
             <div id="meeting-room-container">
                 <!-- Se inyecta dinámicamente -->
             </div>
         </div>
 
+        <!-- Bottom Card: Vacaciones -->
         <div class="widget" id="vacation-widget">
-            <h2 style="display: flex; align-items: center; gap: 8px;"><i data-lucide="palmtree" style="color: var(--accent); width: 1.1em; height: 1.1em;"></i> Vacaciones</h2>
+            <h2>
+                <span style="font-size: 0.95rem;">🏖️</span>
+                <span>VACACIONES</span>
+            </h2>
             <ul class="task-list" id="vacation-list">
                 <!-- Se inyecta desde DB -->
             </ul>
         </div>
     </aside>
 
-    <!-- Sidebar Dashboard 2 -->
+    <!-- 4. RIGHT COLUMN: RELOJES & CLIMA (ARRIBA) + CUMPLEAÑOS (ABAJO) -->
     <aside class="sidebar" id="sidebar-2">
-        <!-- Widget 1: Relojes -->
+        <!-- Top Card: Relojes & Clima -->
         <div class="widget" id="clocks-widget">
-            <h2 style="display: flex; align-items: center; gap: 8px;"><i data-lucide="globe" style="color: var(--accent); width: 1.1em; height: 1.1em;"></i> Relojes</h2>
-            <div id="clock" style="font-family: monospace; font-variant-numeric: tabular-nums; font-size: 2.8rem; font-weight: 800; color: #ffffff; text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); text-align: center; margin: 12px 0 18px 0; line-height: 1;">12:00:00</div>
+            <h2>
+                <span style="font-size: 0.9rem;">🌍</span>
+                <span>RELOJES</span>
+            </h2>
+            <div id="clock">12:00 PM</div>
 
-            <div class="world-clocks" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 15px; border-top: 1px solid var(--glass-border);">
-                <div class="world-clock" id="cw-merida" style="padding: 6px 10px; flex-direction: column; align-items: flex-start; gap: 2px;">
-                    <span class="wc-label" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);">Mérida</span>
-                    <span class="wc-time" id="wc-merida" style="font-size: 1rem; font-variant-numeric: tabular-nums;">--:--</span>
+            <div class="world-clocks">
+                <div class="world-clock" id="cw-merida">
+                    <div class="world-clock-top">
+                        <span class="wc-label">Mérida</span>
+                        <span class="wc-dot"></span>
+                    </div>
+                    <span class="wc-time" id="wc-merida">--:--</span>
                 </div>
-                <div class="world-clock" id="cw-cabos" style="padding: 6px 10px; flex-direction: column; align-items: flex-start; gap: 2px;">
-                    <span class="wc-label" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);">Los Cabos</span>
-                    <span class="wc-time" id="wc-cabos" style="font-size: 1rem; font-variant-numeric: tabular-nums;">--:--</span>
+                <div class="world-clock" id="cw-cabos">
+                    <div class="world-clock-top">
+                        <span class="wc-label">Los Cabos</span>
+                        <span class="wc-dot"></span>
+                    </div>
+                    <span class="wc-time" id="wc-cabos">--:--</span>
                 </div>
-                <div class="world-clock" id="cw-jamaica" style="padding: 6px 10px; flex-direction: column; align-items: flex-start; gap: 2px;">
-                    <span class="wc-label" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);">Jamaica</span>
-                    <span class="wc-time" id="wc-jamaica" style="font-size: 1rem; font-variant-numeric: tabular-nums;">--:--</span>
+                <div class="world-clock" id="cw-jamaica">
+                    <div class="world-clock-top">
+                        <span class="wc-label">Jamaica</span>
+                        <span class="wc-dot"></span>
+                    </div>
+                    <span class="wc-time" id="wc-jamaica">--:--</span>
                 </div>
-                <div class="world-clock" id="cw-punta" style="padding: 6px 10px; flex-direction: column; align-items: flex-start; gap: 2px;">
-                    <span class="wc-label" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);">Punta Cana</span>
-                    <span class="wc-time" id="wc-punta" style="font-size: 1rem; font-variant-numeric: tabular-nums;">--:--</span>
+                <div class="world-clock" id="cw-punta">
+                    <div class="world-clock-top">
+                        <span class="wc-label">Punta Cana</span>
+                        <span class="wc-dot"></span>
+                    </div>
+                    <span class="wc-time" id="wc-punta">--:--</span>
                 </div>
-                <div class="world-clock" id="cw-milan" style="grid-column: span 2; padding: 6px 10px; flex-direction: row; justify-content: space-between; align-items: center;">
-                    <span class="wc-label" style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);">Milán</span>
-                    <span class="wc-time" id="wc-milan" style="font-size: 1rem; font-variant-numeric: tabular-nums;">--:--</span>
+                <div class="world-clock" id="cw-milan" style="grid-column: span 2; flex-direction: row; justify-content: space-between; align-items: center;">
+                    <span class="wc-label">Milán</span>
+                    <span class="wc-time" id="wc-milan">--:--</span>
                 </div>
             </div>
 
-            <div style="margin-top: 10px; border-top: 1px solid var(--glass-border); padding-top: 10px;">
-                <div class="weather-mini" style="padding: 8px; flex-direction: row; justify-content: space-between; font-size: 0.78rem;">
-                    <span class="cond" id="weather-cond">Cargando...</span>
-                    <span class="temp" id="weather-temp" style="font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums;">--°C</span>
+            <div class="weather-mini">
+                <div class="weather-left">
+                    <span class="weather-emoji" id="weather-emoji">☀️</span>
+                    <div>
+                        <div class="cond" id="weather-cond">Cargando...</div>
+                        <div class="weather-city">Cancún</div>
+                    </div>
                 </div>
+                <span class="temp" id="weather-temp">--°C</span>
             </div>
         </div>
 
-
-        <!-- Widget 3: Cumpleaños -->
+        <!-- Bottom Card: Cumpleaños -->
         <div class="widget" id="birthday-widget">
-            <h2 style="display: flex; align-items: center; gap: 8px;"><i data-lucide="cake" style="color: var(--accent); width: 1.1em; height: 1.1em;"></i> Cumpleaños</h2>
-            <div style="margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--glass-border);">
-                <div style="font-size: 0.8rem; font-weight: 800; color: var(--accent); text-transform: uppercase;">Hoy celebramos a:</div>
-                <div id="bday-main" style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin-top: 4px; line-height: 1.1;">Cargando...</div>
-                <div id="bday-dept" style="font-size: 1.1rem; color: var(--text-muted); margin-top: 5px;"></div>
+            <h2>
+                <span style="font-size: 0.9rem;">🎉</span>
+                <span>CUMPLEAÑOS</span>
+            </h2>
+            <div class="bday-today-card">
+                <div style="font-size: 0.65rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px;">Hoy celebramos a:</div>
+                <div id="bday-main" style="font-size: 1.15rem; font-weight: 800; color: #ffffff; line-height: 1.2;">Cargando...</div>
+                <div id="bday-dept" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;"></div>
             </div>
-            <div>
-                <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Próximos:</div>
-                <ul class="task-list" id="bday-next-list" style="margin-top: 15px;">
-                    <!-- Se inyecta desde FB -->
+            <div style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
+                <div style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px;">Próximos:</div>
+                <ul class="task-list" id="bday-next-list">
+                    <!-- Se inyecta desde FB / Sheets -->
                 </ul>
             </div>
         </div>
     </aside>
 
-    <!-- Bottom Ticker (Continuous Broadcast Architecture) -->
+    <!-- 5. BOTTOM BROADCAST TICKER BAR -->
     <footer class="ticker-bar" id="ticker-bar">
         <div class="ticker-label" id="ticker-label">
-            <i data-lucide="megaphone"></i>
             <span>ÚLTIMA HORA</span>
         </div>
         <div class="ticker-content" id="ticker-content-box">
@@ -2228,8 +2251,8 @@
         }
 
         let rotatorConfig = {
-            vacations: { currentIdx: 0, itemsHtml: [], containerId: 'vacation-list', fallback: '<div style="font-size: 1rem; color: var(--text-muted);">Sin personal programado.</div>' },
-            birthdays: { currentIdx: 0, itemsHtml: [], containerId: 'bday-next-list', fallback: '' }
+            vacations: { currentIdx: 0, sliceSize: 3, itemsHtml: [], containerId: 'vacation-list', fallback: '<div style="font-size: 0.9rem; color: var(--text-muted);">Sin personal programado.</div>' },
+            birthdays: { currentIdx: 0, sliceSize: 2, itemsHtml: [], containerId: 'bday-next-list', fallback: '' }
         };
 
         function renderRotatorSlice(confKey) {
@@ -2242,10 +2265,13 @@
                 return;
             }
 
-            let slice = conf.itemsHtml.slice(conf.currentIdx, conf.currentIdx + 2);
-            if (slice.length === 1 && conf.itemsHtml.length > 1) {
-                // If odd number of items, wrap the last item with the first one to always show 2
-                slice.push(conf.itemsHtml[0]);
+            const sz = conf.sliceSize || 2;
+            let slice = conf.itemsHtml.slice(conf.currentIdx, conf.currentIdx + sz);
+            if (slice.length < sz && conf.itemsHtml.length >= sz) {
+                const needed = sz - slice.length;
+                for (let i = 0; i < needed; i++) {
+                    slice.push(conf.itemsHtml[i % conf.itemsHtml.length]);
+                }
             }
 
             container.innerHTML = slice.join('');
@@ -2254,8 +2280,9 @@
         setInterval(() => {
             Object.keys(rotatorConfig).forEach(key => {
                 let conf = rotatorConfig[key];
-                if (conf.itemsHtml.length > 2) {
-                    conf.currentIdx += 2;
+                const sz = conf.sliceSize || 2;
+                if (conf.itemsHtml.length > sz) {
+                    conf.currentIdx += sz;
                     if (conf.currentIdx >= conf.itemsHtml.length) {
                         conf.currentIdx = 0;
                     }
@@ -2329,9 +2356,8 @@
             );
 
             if (todayBirthdays.length > 0) {
-                document.getElementById('bday-main').innerHTML = `<span style="display: inline-flex; align-items: center; gap: 8px;"><i data-lucide="cake" style="color: var(--accent); width: 0.85em; height: 0.85em;"></i><span>${todayBirthdays.map(b => b.name).join(', ')}</span></span>`;
+                document.getElementById('bday-main').innerHTML = `🎂 ${todayBirthdays.map(b => b.name).join(', ')}`;
                 document.getElementById('bday-dept').innerHTML = "¡Muchas Felicidades!";
-                if (window.refreshIcons) window.refreshIcons();
             } else {
                 document.getElementById('bday-main').innerHTML = `--`;
                 document.getElementById('bday-dept').innerHTML = "Nadie en el equipo";
@@ -2344,12 +2370,12 @@
 
             nextBirthdays.forEach(b => {
                 rotatorConfig.birthdays.itemsHtml.push(`
-                    <li class="task-item" style="border: none; margin-bottom: 0; padding-bottom: 12px;">
-                        <span class="status-dot done"></span>
-                        <div>
-                            <div style="font-weight: 800; font-size: 1.2rem; color: var(--text-main); margin-bottom: 3px;">${b.name}</div>
-                            <div style="font-size: 1rem; color: var(--text-muted);">${b.day} de ${mesesNombres[b.month]}</div>
+                    <li class="task-item" style="margin-bottom: 6px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                            <span class="status-dot done" style="margin-top: 0; background-color: #B88F69; box-shadow: none;"></span>
+                            <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${b.name}</span>
                         </div>
+                        <span style="font-size: 0.75rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 600; flex-shrink: 0; margin-left: 8px;">${b.day} de ${mesesNombres[b.month]}</span>
                     </li>
                  `);
             });
@@ -2366,18 +2392,19 @@
 
                     const code = data.current_weather.weathercode;
                     let desc = "Clima ext.";
-                    let iconName = "sun";
-                    if (code === 0) { desc = "Soleado"; iconName = "sun"; }
-                    else if (code <= 3) { desc = "Nublado"; iconName = "cloud"; }
-                    else if (code < 50) { desc = "Niebla"; iconName = "cloud-fog"; }
-                    else if (code < 60) { desc = "Llovizna"; iconName = "cloud-drizzle"; }
-                    else if (code < 70) { desc = "Lluvia"; iconName = "cloud-rain"; }
-                    else if (code < 80) { desc = "Nieve"; iconName = "snowflake"; }
-                    else if (code < 90) { desc = "Aguaceros"; iconName = "cloud-rain"; }
-                    else { desc = "Tormenta"; iconName = "cloud-lightning"; }
+                    let emoji = "☀️";
+                    if (code === 0) { desc = "Soleado"; emoji = "☀️"; }
+                    else if (code <= 3) { desc = "Nublado"; emoji = "⛅"; }
+                    else if (code < 50) { desc = "Niebla"; emoji = "🌫️"; }
+                    else if (code < 60) { desc = "Llovizna"; emoji = "🌦️"; }
+                    else if (code < 70) { desc = "Lluvia"; emoji = "🌧️"; }
+                    else if (code < 80) { desc = "Nieve"; emoji = "❄️"; }
+                    else if (code < 90) { desc = "Aguaceros"; emoji = "🌧️"; }
+                    else { desc = "Tormenta"; emoji = "⛈️"; }
 
-                    document.getElementById('weather-cond').innerHTML = `<span style="display: inline-flex; align-items: center; gap: 5px;"><i data-lucide="${iconName}" style="width: 1.1em; height: 1.1em; color: var(--accent);"></i><span>${desc}</span></span>`;
-                    if (window.refreshIcons) window.refreshIcons();
+                    const emojiEl = document.getElementById('weather-emoji');
+                    if (emojiEl) emojiEl.textContent = emoji;
+                    document.getElementById('weather-cond').textContent = desc;
                 }
             } catch (e) {
                 console.error('Weather error:', e);
@@ -2504,33 +2531,48 @@
                     }
                 }
 
+                const lastUpdEl = document.getElementById('pulse-last-update');
+                if (lastUpdEl) lastUpdEl.innerHTML = updateLabel;
+
                 statusContainer.innerHTML = `
-                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 5px;">
+                    <div class="pulse-kpi-grid">
                         <!-- Tareas Activas -->
-                        <div class="pulse-card-row" style="display: flex; justify-content: space-between; align-items: center; background: rgba(74, 222, 128, 0.04); border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 10px; padding: 12px 18px; cursor: default;">
-                            <span style="font-size: 0.85rem; color: #4ade80; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">Tareas Activas</span>
-                            <span style="font-size: 3rem; font-weight: 800; color: #4ade80; font-variant-numeric: tabular-nums; line-height: 1;">${totalActive}</span>
+                        <div class="pulse-kpi-card kpi-active">
+                            <div class="pulse-kpi-bar" style="background: #4ade80;"></div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span class="pulse-kpi-title" style="color: #4ade80;">Tareas Activas</span>
+                                <span class="pulse-kpi-sub">Total en flujo</span>
+                            </div>
+                            <span class="pulse-kpi-value pulse-green">${totalActive}</span>
                         </div>
                         <!-- En Producción -->
-                        <div class="pulse-card-row" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.015); border: 1px solid rgba(255, 176, 32, 0.2); border-radius: 10px; padding: 12px 18px; cursor: default;">
+                        <div class="pulse-kpi-card">
+                            <div class="pulse-kpi-bar" style="background: #ffb020;"></div>
                             <div style="display: flex; flex-direction: column;">
-                                <span style="font-size: 0.85rem; color: var(--text-main); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.9;">En Producción</span>
-                                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-top: 2px;">Taller: ${enProduccionTaller} | Ext: ${enProduccionExterna}</span>
+                                <span class="pulse-kpi-title">En Producción</span>
+                                <span class="pulse-kpi-sub" style="text-transform: uppercase;">Taller: ${enProduccionTaller} | Ext: ${enProduccionExterna}</span>
                             </div>
-                            <span class="pulse-orange" style="font-size: 2.6rem; font-weight: 800; line-height: 1;">${enProduccion}</span>
+                            <span class="pulse-kpi-value pulse-orange">${enProduccion}</span>
                         </div>
                         <!-- En Diseño -->
-                        <div class="pulse-card-row" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.015); border: 1px solid rgba(192, 132, 252, 0.2); border-radius: 10px; padding: 12px 18px; cursor: default;">
-                            <span style="font-size: 0.85rem; color: var(--text-main); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.9;">En Diseño</span>
-                            <span class="pulse-purple" style="font-size: 2.6rem; font-weight: 800; line-height: 1;">${enDiseno}</span>
+                        <div class="pulse-kpi-card">
+                            <div class="pulse-kpi-bar" style="background: #c084fc;"></div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span class="pulse-kpi-title">En Diseño</span>
+                                <span class="pulse-kpi-sub">En coordinación</span>
+                            </div>
+                            <span class="pulse-kpi-value pulse-purple">${enDiseno}</span>
                         </div>
                         <!-- Sin Avance -->
-                        <div class="pulse-card-row" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.015); border: 1px solid rgba(255, 74, 90, 0.2); border-radius: 10px; padding: 12px 18px; cursor: default;">
-                            <span style="font-size: 0.85rem; color: var(--text-main); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.9;">Sin Avance</span>
-                            <span class="pulse-red" style="font-size: 2.6rem; font-weight: 800; line-height: 1;">${sinAvance}</span>
+                        <div class="pulse-kpi-card">
+                            <div class="pulse-kpi-bar" style="background: #ff4a5a;"></div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span class="pulse-kpi-title">Sin Avance</span>
+                                <span class="pulse-kpi-sub">Pendientes</span>
+                            </div>
+                            <span class="pulse-kpi-value pulse-red">${sinAvance}</span>
                         </div>
                     </div>
-                    <div class="metrics-last-update" style="margin-top: 12px; text-align: center;">${updateLabel}</div>
                 `;
             }
 
@@ -2952,19 +2994,19 @@
                                 </span>
                                 <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); font-family: monospace;">${formatMRTime(start, true)} — ${formatMRTime(end, true)}</span>
                             </div>
-                            <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.3rem; font-weight: 800; color: #ffffff; margin: 0 0 12px 0; line-height: 1.18; letter-spacing: -0.01em;">${displayCurrent.title}</h2>
+                            <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.95rem; font-weight: 800; color: #ffffff; margin: 0 0 10px 0; line-height: 1.15; letter-spacing: -0.01em;">${displayCurrent.title}</h2>
                             <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(184, 143, 105, 0.25); border-radius: 8px; padding: 7px 14px;">
                                 <span class="mr-icon-box"><i data-lucide="user-check" style="color: var(--accent);"></i></span>
                                 <span style="font-size: 0.9rem; color: #e2e8f0;">Reservado por: <strong style="color: var(--accent); font-weight: 700;">${formatMRUser(displayCurrent.created_by_name)}</strong></span>
                             </div>
                         </div>
 
-                        <div style="background: linear-gradient(135deg, rgba(255, 74, 90, 0.12) 0%, rgba(20, 10, 15, 0.6) 100%); border: 1.5px solid rgba(255, 74, 90, 0.35); border-radius: 14px; padding: 18px 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);">
+                        <div style="background: linear-gradient(135deg, rgba(255, 74, 90, 0.12) 0%, rgba(20, 10, 15, 0.6) 100%); border: 1.5px solid rgba(255, 74, 90, 0.35); border-radius: 12px; padding: 14px 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 0.76rem; color: #ff949d; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px;">TIEMPO RESTANTE</span>
-                                <span style="font-size: 0.78rem; color: rgba(255,255,255,0.6); font-family: monospace; font-variant-numeric: tabular-nums;">${progressPct}% transcurrido</span>
+                                <span style="font-size: 0.72rem; color: #ff949d; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px;">TIEMPO RESTANTE</span>
+                                <span style="font-size: 0.74rem; color: rgba(255,255,255,0.6); font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;">${progressPct}% transcurrido</span>
                             </div>
-                            <div style="font-family: 'Space Grotesk', monospace; font-size: 3.4rem; font-weight: 800; color: #ffffff; line-height: 1.05; margin: 6px 0; font-variant-numeric: tabular-nums; letter-spacing: -0.02em;">${remainingFormatted}</div>
+                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 2.7rem; font-weight: 800; color: #ffffff; line-height: 1.05; margin: 4px 0; font-variant-numeric: tabular-nums; letter-spacing: -0.02em;">${remainingFormatted}</div>
                             <div class="mr-progress-track">
                                 <div class="mr-progress-bar" style="width: ${progressPct}%;"></div>
                             </div>
@@ -3035,10 +3077,10 @@
                                 </span>
                                 <span style="font-size: 0.78rem; font-weight: 700; color: #4ade80; text-transform: uppercase; letter-spacing: 1px;">ACCESO LIBRE</span>
                             </div>
-                            <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 3.2rem; font-weight: 800; color: #ffffff; margin: 0 0 14px 0; line-height: 1.08; letter-spacing: -0.02em;">
+                            <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.35rem; font-weight: 800; color: #ffffff; margin: 0 0 8px 0; line-height: 1.1; letter-spacing: -0.02em;">
                                 ${freeUntilHeadline}
                             </h2>
-                            <p style="font-size: 0.96rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
+                            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; margin: 0;">
                                 Espacio libre para uso ejecutivo. Consulta la agenda del día o agenda tu siguiente reunión en tiempo real desde Pulse.
                             </p>
                         </div>
@@ -3275,7 +3317,7 @@
             } else {
                 // MODO NORMAL (STITCH CONTINUOUS BROADCAST MARQUEE)
                 tickerBar.classList.remove('alert-mode');
-                tickerLabel.innerHTML = `<i data-lucide="megaphone"></i><span>ÚLTIMA HORA</span>`;
+                tickerLabel.innerHTML = `<span>ÚLTIMA HORA</span>`;
 
                 let tokens = [];
                 const now = Date.now();
@@ -3645,11 +3687,10 @@
                             setInterval(() => { fetchAndProcessSheet(currentSheetUrl); }, 10800000);
                         }
                     } else if (data.birthday) {
-                        document.getElementById('bday-main').innerHTML = `<span style="display: inline-flex; align-items: center; gap: 8px;"><i data-lucide="cake" style="color: var(--accent); width: 0.85em; height: 0.85em;"></i><span>${data.birthday.name || '--'}</span></span>`;
+                        document.getElementById('bday-main').innerHTML = data.birthday.name ? `🎂 ${data.birthday.name}` : '--';
                         document.getElementById('bday-dept').innerHTML = data.birthday.dept || '--';
                         rotatorConfig.birthdays.itemsHtml = []; // Limpia siguientes si es entrada manual
                         renderRotatorSlice('birthdays');
-                        if (window.refreshIcons) window.refreshIcons();
                     }
 
                     // Actualizar Vacaciones
@@ -3704,8 +3745,8 @@
                                     <li class="task-item">
                                         <span class="status-dot done"></span>
                                         <div>
-                                            <div style="font-weight: 800; font-size: 1.2rem; color: var(--text-main);">${v.name}</div>
-                                            <div style="font-size: 1rem; color: var(--text-muted);">${displayStr}</div>
+                                            <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);">${v.name}</div>
+                                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${displayStr}</div>
                                         </div>
                                     </li>`);
                             }
@@ -3732,13 +3773,23 @@
                         document.getElementById('main-video').src = ""; // Limpiar src para que el player se detenga
                     }
 
-                    // Actualizar Galería Dinámica Hero
+                    // Actualizar Galería Dinámica Hero (con Piso Mínimo Garantizado para nunca quedarse sin imágenes)
                     if (data.gallery) {
                         const now = Date.now();
-                        // Ordenar por ID descendente (lo más nuevo subido primero)
-                        const validGallery = data.gallery
-                            .filter(item => item.expiresAt > now && !item.isPaused)
+                        const MIN_POSTS_FLOOR = 6;
+
+                        // Ordenar todas las portadas no pausadas por ID descendente (lo más nuevo primero)
+                        const unpausedSorted = data.gallery
+                            .filter(item => !item.isPaused)
                             .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+
+                        // Filtrar las vigentes por fecha
+                        const unexpiredItems = unpausedSorted.filter(item => !item.expiresAt || item.expiresAt > now);
+
+                        // Piso Mínimo Garantizado: si hay menos de 6 vigentes, conservar las 6 más recientes aunque hayan vencido
+                        const validGallery = unexpiredItems.length >= MIN_POSTS_FLOOR
+                            ? unexpiredItems
+                            : unpausedSorted.slice(0, MIN_POSTS_FLOOR);
 
                         // Si cambia el tamaño o el ID del elemento más nuevo, reiniciar ciclo inmediatamente
                         const newestIdChanged = validGallery[0]?.id !== activeGalleryItems[0]?.id;

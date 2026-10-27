@@ -7,18 +7,18 @@
     <title>Subir Portada • Broadcast Palace</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap');
 
         :root {
             --bg-color: #081119;
             --marine: #0D1B28;
             --marine-light: #15293d;
-            --glass-bg: rgba(13, 27, 40, 0.75);
-            --glass-border: rgba(184, 143, 105, 0.2);
+            --glass-bg: rgba(15, 29, 44, 0.72);
+            --glass-border: rgba(184, 143, 105, 0.28);
             --accent: #B88F69;
             --accent-glow: rgba(184, 143, 105, 0.35);
             --text-main: #EDECE4;
-            --text-muted: rgba(237, 236, 228, 0.6);
+            --text-muted: #94a3b8;
             --danger: #dc2626;
             --success: #4ade80;
         }
@@ -30,9 +30,11 @@
         }
 
         body {
-            font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-color);
-            background-image: radial-gradient(circle at 50% 0%, rgba(37, 77, 110, 0.25) 0%, transparent 70%);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(184, 143, 105, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(37, 77, 110, 0.22) 0%, transparent 50%);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
@@ -46,12 +48,12 @@
             width: 100%;
             max-width: 580px;
             background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             border: 1px solid var(--glass-border);
-            border-radius: 20px;
+            border-radius: 18px;
             padding: 32px 28px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(184, 143, 105, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
             position: relative;
             overflow: hidden;
         }
@@ -558,7 +560,7 @@
             alert("No se pudo conectar a la base de datos. Por favor recarga la página.");
         });
 
-        // Higiene de imágenes expiradas (> 7 días)
+        // Higiene de imágenes expiradas (> 14 días), respetando siempre un piso mínimo de 6 portadas
         async function purgeExpiredGalleryItems() {
             try {
                 if (!dbDocRef) return;
@@ -568,17 +570,26 @@
                 if (!data.gallery || !Array.isArray(data.gallery)) return;
 
                 const now = Date.now();
-                const expired = data.gallery.filter(item => item.expiresAt && item.expiresAt <= now);
+                const MIN_RETAINED = 6;
+
+                // Proteger siempre las MIN_RETAINED portadas activas más recientes para que la pantalla nunca se quede vacía
+                const sortedActive = [...data.gallery]
+                    .filter(item => !item.isPaused)
+                    .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+                const protectedIds = new Set(sortedActive.slice(0, MIN_RETAINED).map(item => item.id));
+
+                const expired = data.gallery.filter(item => item.expiresAt && item.expiresAt <= now && !protectedIds.has(item.id));
                 if (expired.length === 0) return;
 
-                console.log(`[Higiene] Purgando ${expired.length} imágenes caducadas de Firestore...`);
+                console.log(`[Higiene] Purgando ${expired.length} imágenes caducadas de Firestore (conservando piso mínimo de ${MIN_RETAINED})...`);
                 // Borrar documentos individuales de la colección de imágenes
                 for (const exp of expired) {
                     await deleteDoc(doc(db, "projects/broadcast_gallery/images", exp.id)).catch(() => {});
                 }
 
                 // Guardar la galería limpia en el estado principal
-                const validGallery = data.gallery.filter(item => !item.expiresAt || item.expiresAt > now);
+                const expiredIds = new Set(expired.map(item => item.id));
+                const validGallery = data.gallery.filter(item => !expiredIds.has(item.id));
                 await setDoc(dbDocRef, { gallery: validGallery }, { merge: true });
                 console.log("[Higiene] Galería depurada exitosamente.");
             } catch (e) {
@@ -702,7 +713,7 @@
                     desc: desc,
                     author: displayAuthor,
                     color: deptColor,
-                    expiresAt: Date.now() + (7 * 24 * 60 * 60 * 1000) // 7 días exactos
+                    expiresAt: Date.now() + (14 * 24 * 60 * 60 * 1000) // 14 días (con piso mínimo de 6 portadas)
                 };
 
                 try {
