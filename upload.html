@@ -429,6 +429,258 @@
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-10px); }
         }
+
+        /* --- MODO SWITCHER & PRUEBA DE PANTALLA --- */
+        .mode-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(8, 17, 25, 0.72);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 6px;
+            margin-bottom: 22px;
+        }
+
+        .mode-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 11px 12px;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .mode-tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .mode-tab-btn.active {
+            background: linear-gradient(135deg, rgba(184, 143, 105, 0.24), rgba(184, 143, 105, 0.1));
+            border-color: rgba(184, 143, 105, 0.55);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .takeover-live-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.18), rgba(184, 143, 105, 0.14));
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+
+        .takeover-live-banner.visible {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .takeover-live-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .takeover-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #fca5a5;
+        }
+
+        .takeover-live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+            animation: livePulse 1.3s infinite ease-in-out;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .takeover-countdown {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.38);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .takeover-live-meta {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .takeover-live-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-takeover-extend {
+            flex: 1;
+            background: rgba(184, 143, 105, 0.18);
+            border: 1px solid rgba(184, 143, 105, 0.55);
+            color: #f3dfc8;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-takeover-stop {
+            flex: 1;
+            background: rgba(239, 68, 68, 0.22);
+            border: 1px solid rgba(248, 113, 113, 0.65);
+            color: #ffffff;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .pill-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .pill-btn {
+            background: rgba(8, 17, 25, 0.65);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 10px 8px;
+            border-radius: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+            text-align: center;
+        }
+
+        .pill-btn.active {
+            background: rgba(184, 143, 105, 0.2);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .orient-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .orient-card {
+            background: rgba(8, 17, 25, 0.65);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.18s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .orient-card.active {
+            background: rgba(184, 143, 105, 0.2);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .orient-icon {
+            font-size: 1.25rem;
+            width: 28px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .orient-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .orient-sub {
+            font-size: 0.72rem;
+            opacity: 0.78;
+            margin-top: 2px;
+        }
+
+        .duration-pills {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .duration-pill {
+            background: rgba(8, 17, 25, 0.65);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 9px 4px;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s;
+        }
+
+        .duration-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #081119;
+        }
+
+        .takeover-check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            color: var(--text-main);
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .takeover-check-row input {
+            width: auto;
+            accent-color: var(--accent);
+        }
     </style>
 </head>
 
@@ -442,8 +694,36 @@
                 <div>
                     <span class="header-badge">Broadcast TV</span>
                 </div>
-                <h1>Comparte tu trabajo</h1>
-                <p>Comparte tus proyectos, renders, fotos o avances para mostrarlos en las pantallas de la oficina a tus compañeros.</p>
+                <h1 id="page-main-title">Comparte tu trabajo</h1>
+                <p id="page-main-subtitle">Comparte tus proyectos, renders, fotos o avances para mostrarlos en las pantallas de la oficina a tus compañeros.</p>
+            </div>
+
+            <!-- SELECTOR DE MODO -->
+            <div class="mode-switcher">
+                <button type="button" class="mode-tab-btn active" id="tab-btn-gallery" onclick="switchUploadMode('gallery')">
+                    🖼️ Publicar Portada
+                </button>
+                <button type="button" class="mode-tab-btn" id="tab-btn-takeover" onclick="switchUploadMode('takeover')">
+                    📺 Probar Pantalla (Full)
+                </button>
+            </div>
+
+            <!-- BANNER DE PROYECCIÓN ACTIVA EN VIVO -->
+            <div class="takeover-live-banner" id="takeover-live-banner">
+                <div class="takeover-live-top">
+                    <span class="takeover-live-pill">
+                        <span class="takeover-live-dot"></span>
+                        Proyección Full Activa
+                    </span>
+                    <span class="takeover-countdown" id="takeover-countdown">--:--</span>
+                </div>
+                <div class="takeover-live-meta" id="takeover-live-meta">
+                    Pantalla proyectando contenido temporal.
+                </div>
+                <div class="takeover-live-actions">
+                    <button type="button" class="btn-takeover-extend" onclick="extendActiveTakeover(5)">⏱️ +5 min</button>
+                    <button type="button" class="btn-takeover-stop" onclick="stopActiveTakeover()">⏹️ Liberar Pantalla Ahora</button>
+                </div>
             </div>
 
             <form id="hero-upload-form" onsubmit="event.preventDefault(); submitHeroImage();">
@@ -508,6 +788,128 @@
                     <span id="btn-text">🚀 Publicar en Pantalla</span>
                 </button>
             </form>
+
+            <!-- FORMULARIO DE PRUEBA DE PANTALLA (SECUESTRO TEMPORAL FULL-SCREEN) -->
+            <form id="screen-takeover-form" style="display: none;" onsubmit="event.preventDefault(); submitScreenTakeover();">
+                <div class="form-group">
+                    <label>¿Qué vas a proyectar?</label>
+                    <div class="pill-group">
+                        <button type="button" class="pill-btn active" data-st-type="image" onclick="setTakeoverType('image')">🖼️ Imagen</button>
+                        <button type="button" class="pill-btn" data-st-type="video" onclick="setTakeoverType('video')">🎬 Video</button>
+                        <button type="button" class="pill-btn" data-st-type="url" onclick="setTakeoverType('url')">🔗 URL / Link</button>
+                    </div>
+                </div>
+
+                <!-- INPUT: IMAGEN -->
+                <div class="form-group" id="st-panel-image">
+                    <label>Imagen Full-Screen (JPG, PNG, WEBP) <span class="required">*</span></label>
+                    <div class="file-upload-box" id="st-img-dropzone">
+                        <input type="file" id="st-img-input" accept="image/*" onchange="handleTakeoverImageSelect(event)">
+                        <span class="upload-icon">🖼️</span>
+                        <div class="upload-label">Elige o arrastra tu pantalla de prueba</div>
+                        <div class="upload-hint">Se proyecta limpia sobre negro, sin logos ni barras</div>
+                    </div>
+                    <div class="preview-card" id="st-img-preview-card">
+                        <div class="preview-thumb" id="st-img-preview-thumb"></div>
+                        <div class="preview-details">
+                            <div class="preview-name" id="st-img-preview-name">archivo.jpg</div>
+                            <div class="preview-size" id="st-img-preview-status">Optimizando...</div>
+                        </div>
+                        <button type="button" class="preview-remove" onclick="clearTakeoverImage()" title="Quitar">✕</button>
+                    </div>
+                </div>
+
+                <!-- INPUT: VIDEO -->
+                <div class="form-group" id="st-panel-video" style="display: none;">
+                    <label>Archivo de Video (MP4, WEBM, MOV) <span class="required">*</span></label>
+                    <div class="file-upload-box">
+                        <input type="file" id="st-video-input" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="handleTakeoverVideoSelect(event)">
+                        <span class="upload-icon">🎬</span>
+                        <div class="upload-label" id="st-video-label">Selecciona tu video para proyectar en loop</div>
+                        <div class="upload-hint">Reproducción continua sin controles encima</div>
+                    </div>
+                </div>
+
+                <!-- INPUT: URL -->
+                <div class="form-group" id="st-panel-url" style="display: none;">
+                    <label for="st-url-input">URL / Enlace (Figma, YouTube, Vimeo, Canva, Web) <span class="required">*</span></label>
+                    <input type="url" id="st-url-input" placeholder="https://www.figma.com/proto/... o enlace directo">
+                </div>
+
+                <!-- ORIENTACIÓN -->
+                <div class="form-group">
+                    <label>Orientación en TV</label>
+                    <div class="orient-grid">
+                        <button type="button" class="orient-card active" data-st-orient="horizontal" onclick="setTakeoverOrient('horizontal')">
+                            <span class="orient-icon">▬</span>
+                            <div>
+                                <div class="orient-title">Horizontal (16:9)</div>
+                                <div class="orient-sub">Full-screen normal</div>
+                            </div>
+                        </button>
+                        <button type="button" class="orient-card" data-st-orient="vertical" onclick="setTakeoverOrient('vertical')">
+                            <span class="orient-icon">▮</span>
+                            <div>
+                                <div class="orient-title">Vertical centrado</div>
+                                <div class="orient-sub">9:16 con fondo negro</div>
+                            </div>
+                        </button>
+                        <button type="button" class="orient-card" data-st-orient="vertical_rot90" onclick="setTakeoverOrient('vertical_rot90')">
+                            <span class="orient-icon">↱</span>
+                            <div>
+                                <div class="orient-title">Vertical rotado 90°</div>
+                                <div class="orient-sub">TV montada vertical (horario)</div>
+                            </div>
+                        </button>
+                        <button type="button" class="orient-card" data-st-orient="vertical_rot270" onclick="setTakeoverOrient('vertical_rot270')">
+                            <span class="orient-icon">↰</span>
+                            <div>
+                                <div class="orient-title">Vertical rotado -90°</div>
+                                <div class="orient-sub">TV montada vertical (antihorario)</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ENCUADRE + AUDIO -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="st-fit-select">Encuadre</label>
+                        <select id="st-fit-select">
+                            <option value="contain" selected>Completo sin recortar (Contain)</option>
+                            <option value="cover">Llenar todo el marco (Cover)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="st-author-name">¿Quién proyecta?</label>
+                        <input type="text" id="st-author-name" placeholder="Tu nombre (solo para control)">
+                    </div>
+                </div>
+
+                <div class="form-group" id="st-audio-group" style="display: none; margin-top: -8px;">
+                    <label class="takeover-check-row">
+                        <input type="checkbox" id="st-muted-check" checked>
+                        <span>Iniciar silenciado (recomendado para garantizar autoplay en TV)</span>
+                    </label>
+                </div>
+
+                <!-- DURACIÓN -->
+                <div class="form-group">
+                    <label>Duración (regresa sola al Broadcast al terminar)</label>
+                    <div class="duration-pills">
+                        <button type="button" class="duration-pill" data-st-dur="2" onclick="setTakeoverDuration(2)">2 min</button>
+                        <button type="button" class="duration-pill active" data-st-dur="5" onclick="setTakeoverDuration(5)">5 min</button>
+                        <button type="button" class="duration-pill" data-st-dur="10" onclick="setTakeoverDuration(10)">10 min</button>
+                        <button type="button" class="duration-pill" data-st-dur="15" onclick="setTakeoverDuration(15)">15 min</button>
+                        <button type="button" class="duration-pill" data-st-dur="30" onclick="setTakeoverDuration(30)">30 min</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="st-submit-btn">
+                    <span class="spinner" id="st-btn-spinner"></span>
+                    <span id="st-btn-text">📺 Proyectar Full-Screen Ahora</span>
+                </button>
+            </form>
         </div>
 
         <!-- PANTALLA DE ÉXITO -->
@@ -528,20 +930,41 @@
 
     <script type="module">
         import { initFirebase } from './firebase-config.js';
-        import { doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import {
+            compressImageForTakeover,
+            startScreenTakeover,
+            extendScreenTakeover,
+            stopScreenTakeover,
+            formatRemainingTime
+        } from './screen-takeover.js';
+        import { doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUnion, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         let db = null;
         let dbDocRef = null;
         let compressedBase64 = null;
 
-        // Leer parámetros de URL (?dept=...)
+        // Estado del modo Prueba de Pantalla
+        let stType = 'image';
+        let stOrient = 'horizontal';
+        let stDuration = 5;
+        let stImageDataUrl = null;
+        let stImageLabel = '';
+        let stVideoFile = null;
+        let activeTakeoverState = null;
+        let takeoverUiInterval = null;
+
+        // Leer parámetros de URL (?dept=... & ?tab=test / ?mode=test)
         const urlParams = new URLSearchParams(window.location.search);
         const paramDept = urlParams.get('dept') || urlParams.get('area');
+        const paramMode = (urlParams.get('mode') || urlParams.get('tab') || '').toLowerCase();
 
         // Cargar datos previos de localStorage
         const savedName = localStorage.getItem('tcp_author_name');
         const savedDept = localStorage.getItem('tcp_author_dept');
-        if (savedName) document.getElementById('author-name').value = savedName;
+        if (savedName) {
+            document.getElementById('author-name').value = savedName;
+            document.getElementById('st-author-name').value = savedName;
+        }
         if (paramDept) {
             document.getElementById('author-dept').value = decodeURIComponent(paramDept);
         } else if (savedDept) {
@@ -553,12 +976,191 @@
             db = database;
             dbDocRef = docRef;
             console.log("[Broadcast Upload] Firebase conectado.");
-            // Ejecutar rutina de higiene automática de imágenes caducadas
             purgeExpiredGalleryItems();
+
+            // Escuchar en vivo si hay una proyección temporal activa
+            onSnapshot(docRef, (snap) => {
+                if (snap.exists()) {
+                    syncTakeoverBanner(snap.data().screenTakeover);
+                }
+            });
         }).catch(err => {
             console.error("[Broadcast Upload] Error de conexión a Firebase:", err);
             alert("No se pudo conectar a la base de datos. Por favor recarga la página.");
         });
+
+        // --- CAMBIO DE PESTAÑA (PORTADA vs PROBAR PANTALLA) ---
+        window.switchUploadMode = function (mode) {
+            const isTakeover = mode === 'takeover';
+            document.getElementById('hero-upload-form').style.display = isTakeover ? 'none' : 'block';
+            document.getElementById('screen-takeover-form').style.display = isTakeover ? 'block' : 'none';
+            document.getElementById('tab-btn-gallery').classList.toggle('active', !isTakeover);
+            document.getElementById('tab-btn-takeover').classList.toggle('active', isTakeover);
+            document.getElementById('page-main-title').textContent = isTakeover ? 'Probar Pantalla (Full)' : 'Comparte tu trabajo';
+            document.getElementById('page-main-subtitle').textContent = isTakeover
+                ? 'Toma el control de la TV por unos minutos para proyectar tu diseño, video o prototipo sin nada más encima.'
+                : 'Comparte tus proyectos, renders, fotos o avances para mostrarlos en las pantallas de la oficina a tus compañeros.';
+        };
+
+        if (paramMode === 'test' || paramMode === 'takeover' || paramMode === 'probar') {
+            window.switchUploadMode('takeover');
+        }
+
+        // --- ESTADO EN VIVO DE PROYECCIÓN ---
+        function syncTakeoverBanner(takeover) {
+            const banner = document.getElementById('takeover-live-banner');
+            const countdownEl = document.getElementById('takeover-countdown');
+            const metaEl = document.getElementById('takeover-live-meta');
+
+            if (takeoverUiInterval) {
+                clearInterval(takeoverUiInterval);
+                takeoverUiInterval = null;
+            }
+
+            if (!takeover || !takeover.active || !takeover.expiresAt || takeover.expiresAt <= Date.now()) {
+                activeTakeoverState = null;
+                banner.classList.remove('visible');
+                return;
+            }
+
+            activeTakeoverState = takeover;
+            const orientLabels = {
+                horizontal: 'Horizontal 16:9',
+                vertical: 'Vertical centrado 9:16',
+                vertical_rot90: 'Vertical rotado 90°',
+                vertical_rot270: 'Vertical rotado -90°'
+            };
+            metaEl.innerHTML = `<strong>${takeover.label || 'Prueba de pantalla'}</strong> · ${orientLabels[takeover.orientation] || 'Horizontal'} · Activado por <strong>${takeover.startedBy || 'Equipo'}</strong>`;
+            banner.classList.add('visible');
+
+            const tick = () => {
+                if (!activeTakeoverState || activeTakeoverState.expiresAt <= Date.now()) {
+                    banner.classList.remove('visible');
+                    clearInterval(takeoverUiInterval);
+                    takeoverUiInterval = null;
+                    return;
+                }
+                countdownEl.textContent = formatRemainingTime(activeTakeoverState.expiresAt);
+            };
+            tick();
+            takeoverUiInterval = setInterval(tick, 1000);
+        }
+
+        // --- CONTROLES DE PRUEBA DE PANTALLA ---
+        window.setTakeoverType = function (type) {
+            stType = type;
+            document.querySelectorAll('[data-st-type]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-st-type') === type);
+            });
+            document.getElementById('st-panel-image').style.display = type === 'image' ? 'block' : 'none';
+            document.getElementById('st-panel-video').style.display = type === 'video' ? 'block' : 'none';
+            document.getElementById('st-panel-url').style.display = type === 'url' ? 'block' : 'none';
+            document.getElementById('st-audio-group').style.display = (type === 'video' || type === 'url') ? 'block' : 'none';
+        };
+
+        window.setTakeoverOrient = function (orient) {
+            stOrient = orient;
+            document.querySelectorAll('[data-st-orient]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-st-orient') === orient);
+            });
+        };
+
+        window.setTakeoverDuration = function (mins) {
+            stDuration = mins;
+            document.querySelectorAll('[data-st-dur]').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.getAttribute('data-st-dur')) === mins);
+            });
+        };
+
+        window.handleTakeoverImageSelect = async function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            stImageLabel = file.name;
+            const card = document.getElementById('st-img-preview-card');
+            card.classList.add('visible');
+            document.getElementById('st-img-preview-name').textContent = file.name;
+            document.getElementById('st-img-preview-status').textContent = 'Optimizando en alta calidad...';
+            try {
+                const res = await compressImageForTakeover(file);
+                stImageDataUrl = res.dataUrl;
+                document.getElementById('st-img-preview-thumb').style.backgroundImage = `url(${res.dataUrl})`;
+                const orientTag = res.isVertical ? 'Vertical' : 'Horizontal';
+                document.getElementById('st-img-preview-status').textContent = `✓ ${res.width}×${res.height} (${orientTag}) • ${res.approxKb} KB`;
+                // Auto-sugerir orientación según la imagen
+                window.setTakeoverOrient(res.isVertical ? 'vertical' : 'horizontal');
+            } catch (err) {
+                alert(err.message || 'No se pudo procesar la imagen.');
+                window.clearTakeoverImage();
+            }
+        };
+
+        window.clearTakeoverImage = function () {
+            stImageDataUrl = null;
+            stImageLabel = '';
+            document.getElementById('st-img-input').value = '';
+            document.getElementById('st-img-preview-card').classList.remove('visible');
+        };
+
+        window.handleTakeoverVideoSelect = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            stVideoFile = file;
+            const mb = (file.size / (1024 * 1024)).toFixed(2);
+            document.getElementById('st-video-label').textContent = `✓ ${file.name} (${mb} MB)`;
+        };
+
+        window.submitScreenTakeover = async function () {
+            if (!db || !dbDocRef) {
+                alert("Conectando con Firebase... intenta de nuevo en un segundo.");
+                return;
+            }
+            const btn = document.getElementById('st-submit-btn');
+            const spinner = document.getElementById('st-btn-spinner');
+            const btnText = document.getElementById('st-btn-text');
+
+            const authorVal = (document.getElementById('st-author-name').value || '').trim();
+            if (authorVal) localStorage.setItem('tcp_author_name', authorVal);
+
+            btn.disabled = true;
+            spinner.style.display = 'inline-block';
+            btnText.textContent = 'Preparando proyección...';
+
+            try {
+                await startScreenTakeover({
+                    db,
+                    docRef: dbDocRef,
+                    mediaType: stType,
+                    imageDataUrl: stImageDataUrl,
+                    videoFile: stVideoFile,
+                    rawUrl: document.getElementById('st-url-input').value,
+                    orientation: stOrient,
+                    fit: document.getElementById('st-fit-select').value,
+                    muted: document.getElementById('st-muted-check').checked,
+                    durationMinutes: stDuration,
+                    startedBy: authorVal || 'Equipo Diseño',
+                    label: stType === 'image' ? stImageLabel : (stType === 'video' && stVideoFile ? stVideoFile.name : ''),
+                    onProgress: (msg) => { btnText.textContent = msg; }
+                });
+                btnText.textContent = '✓ ¡Proyectando en TV!';
+                setTimeout(() => { btnText.textContent = '📺 Proyectar Full-Screen Ahora'; }, 2200);
+            } catch (err) {
+                alert(err.message || 'No se pudo iniciar la proyección.');
+                btnText.textContent = '📺 Proyectar Full-Screen Ahora';
+            } finally {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        };
+
+        window.extendActiveTakeover = async function (mins) {
+            if (!dbDocRef || !activeTakeoverState) return;
+            await extendScreenTakeover({ docRef: dbDocRef, currentTakeover: activeTakeoverState, extraMinutes: mins });
+        };
+
+        window.stopActiveTakeover = async function () {
+            if (!dbDocRef) return;
+            await stopScreenTakeover({ db, docRef: dbDocRef });
+        };
 
         // Higiene de imágenes expiradas (> 14 días), respetando siempre un piso mínimo de 6 portadas
         async function purgeExpiredGalleryItems() {

@@ -1039,6 +1039,85 @@
             }
         }
 
+        /* --- SCREEN TAKEOVER OVERLAY (PROYECCIÓN TEMPORAL / PRUEBA DE PANTALLA) --- */
+        #screen-takeover-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 95000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        #screen-takeover-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #screen-takeover-stage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000000;
+        }
+
+        #screen-takeover-overlay.orient-vertical_rot90 #screen-takeover-stage {
+            width: 100vh;
+            height: 100vw;
+            flex-shrink: 0;
+            transform: rotate(90deg);
+            transform-origin: center center;
+        }
+
+        #screen-takeover-overlay.orient-vertical_rot270 #screen-takeover-stage {
+            width: 100vh;
+            height: 100vw;
+            flex-shrink: 0;
+            transform: rotate(-90deg);
+            transform-origin: center center;
+        }
+
+        #screen-takeover-stage img,
+        #screen-takeover-stage video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000000;
+            border: none;
+        }
+
+        #screen-takeover-overlay.fit-cover #screen-takeover-stage img,
+        #screen-takeover-overlay.fit-cover #screen-takeover-stage video {
+            object-fit: cover;
+        }
+
+        #screen-takeover-stage iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000000;
+        }
+
+        #screen-takeover-overlay.orient-vertical #screen-takeover-stage iframe {
+            width: auto;
+            height: 100vh;
+            max-width: 100vw;
+            aspect-ratio: 9 / 16;
+        }
+
         /* --- EMERGENCY TAKEOVER OVERLAY (PROTECCIÓN CIVIL / SASMEX) --- */
         #emergency-overlay {
             position: fixed;
@@ -1883,6 +1962,11 @@
         <div id="celebration-msg">¡FELICIDADES!</div>
     </div>
 
+    <!-- Screen Takeover Overlay (Proyección Temporal Full-Screen sin elementos extra) -->
+    <div id="screen-takeover-overlay" aria-hidden="true">
+        <div id="screen-takeover-stage"></div>
+    </div>
+
     <!-- Emergency Takeover Overlay (Protección Civil & SASMEX) -->
     <div id="emergency-overlay">
         <div class="emergency-hazard-bar"></div>
@@ -1955,6 +2039,7 @@
 
     <script type="module">
         import { initFirebase } from './firebase-config.js';
+        import { loadTakeoverMediaSource, stopScreenTakeover } from './screen-takeover.js';
         import { onSnapshot, getDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         let db = null;
@@ -3608,10 +3693,123 @@
             }
         };
 
-        // Atajo de teclado ESC para cerrar emergencia
+        // --- SCREEN TAKEOVER (PROYECCIÓN TEMPORAL / PRUEBA DE PANTALLA) ---
+        let isTakeoverActive = false;
+        let currentTakeoverKey = null;
+        let takeoverExpireTimer = null;
+
+        function dismissScreenTakeover() {
+            isTakeoverActive = false;
+            currentTakeoverKey = null;
+            if (takeoverExpireTimer) {
+                clearTimeout(takeoverExpireTimer);
+                takeoverExpireTimer = null;
+            }
+            const overlay = document.getElementById('screen-takeover-overlay');
+            const stage = document.getElementById('screen-takeover-stage');
+            if (overlay) {
+                overlay.className = '';
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+            if (stage) {
+                stage.innerHTML = '';
+            }
+        }
+
+        async function applyScreenTakeover(takeover) {
+            if (!takeover || !takeover.active) {
+                if (isTakeoverActive) dismissScreenTakeover();
+                return;
+            }
+
+            const now = Date.now();
+            const expiresAt = Number(takeover.expiresAt) || 0;
+            const remainingMs = expiresAt - now;
+
+            if (remainingMs <= 0) {
+                if (isTakeoverActive) dismissScreenTakeover();
+                return;
+            }
+
+            // Programar liberación automática exacta al vencer el tiempo
+            if (takeoverExpireTimer) clearTimeout(takeoverExpireTimer);
+            takeoverExpireTimer = setTimeout(() => {
+                dismissScreenTakeover();
+            }, remainingMs);
+
+            const overlay = document.getElementById('screen-takeover-overlay');
+            const stage = document.getElementById('screen-takeover-stage');
+            if (!overlay || !stage) return;
+
+            const orientation = takeover.orientation || 'horizontal';
+            const fit = takeover.fit || 'contain';
+            const muted = takeover.muted !== false;
+            const renderKind = takeover.renderKind || takeover.mediaType || 'image';
+
+            // Aplicar clases de orientación y encuadre (incluso si solo cambiaron esas opciones)
+            overlay.className = `active orient-${orientation} fit-${fit}`;
+            overlay.setAttribute('aria-hidden', 'false');
+            isTakeoverActive = true;
+
+            const mediaKey = `${takeover.id || ''}|${renderKind}|${takeover.url || ''}|${muted}`;
+            if (mediaKey === currentTakeoverKey) {
+                return; // Mismo medio ya montado; solo actualizamos clases y timer
+            }
+            currentTakeoverKey = mediaKey;
+
+            const src = await loadTakeoverMediaSource(db, takeover);
+            if (!src || !isTakeoverActive) {
+                if (!src) dismissScreenTakeover();
+                return;
+            }
+
+            stage.innerHTML = '';
+
+            if (renderKind === 'image') {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = '';
+                stage.appendChild(img);
+            } else if (renderKind === 'video') {
+                const video = document.createElement('video');
+                video.src = src;
+                video.autoplay = true;
+                video.loop = true;
+                video.playsInline = true;
+                video.muted = muted;
+                video.controls = false;
+                video.addEventListener('error', () => console.warn('[ScreenTakeover] Error reproduciendo video.'));
+                stage.appendChild(video);
+                video.play().catch(() => {
+                    // Si el navegador bloquea autoplay con audio, caer a mute para garantizar reproducción
+                    video.muted = true;
+                    video.play().catch(() => {});
+                });
+            } else {
+                const iframe = document.createElement('iframe');
+                iframe.src = src;
+                iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+                iframe.allowFullscreen = true;
+                iframe.referrerPolicy = 'no-referrer-when-downgrade';
+                stage.appendChild(iframe);
+            }
+        }
+
+        window.clearScreenTakeover = function() {
+            dismissScreenTakeover();
+            if (db && window.firebaseDocRef) {
+                stopScreenTakeover({ db, docRef: window.firebaseDocRef }).catch(() => {});
+            }
+        };
+
+        // Atajo de teclado ESC para cerrar emergencia o proyección temporal
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && isEmergencyActive) {
-                window.clearEmergency();
+            if (e.key === 'Escape') {
+                if (isEmergencyActive) {
+                    window.clearEmergency();
+                } else if (isTakeoverActive) {
+                    window.clearScreenTakeover();
+                }
             }
         });
 
@@ -3640,6 +3838,9 @@
                             dismissEmergencyOverlay();
                         }
                     }
+
+                    // Disparador de Proyección Temporal / Prueba de Pantalla (Full-Screen limpio)
+                    applyScreenTakeover(data.screenTakeover);
 
                     // Disparador de Celebraciones (Confeti)
                     if (data.celebration && data.celebration.timestamp > lastCelebrationTime) {

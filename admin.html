@@ -302,6 +302,92 @@
 
             <div class="grid">
 
+                <!-- PRUEBA DE PANTALLA / PROYECCIÓN TEMPORAL FULL-SCREEN -->
+                <div class="card" style="border: 1px solid rgba(184, 143, 105, 0.45); background: linear-gradient(180deg, rgba(24, 38, 52, 0.72) 0%, rgba(13, 27, 40, 0.72) 100%);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px;">
+                        <h2 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+                            <span>🖥️</span> Prueba de Pantalla (Full)
+                        </h2>
+                        <span id="admin-st-pill" style="font-size: 0.72rem; padding: 3px 9px; border-radius: 20px; background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); font-weight: 700;">
+                            En espera
+                        </span>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.84rem; margin-bottom: 12px;">
+                        Secuestra la TV por unos minutos para proyectar una imagen, video o URL limpia (vertical u horizontal), sin barras ni logos. Regresa sola al terminar.
+                    </p>
+
+                    <!-- Estado activo en vivo -->
+                    <div id="admin-st-live-box" style="display: none; background: rgba(220, 38, 38, 0.14); border: 1px solid rgba(248, 113, 113, 0.5); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span style="font-size: 0.76rem; color: #fca5a5; font-weight: 700; text-transform: uppercase;">🔴 Proyectando en TV ahora</span>
+                            <span id="admin-st-countdown" style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: #fff; background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 6px;">--:--</span>
+                        </div>
+                        <div id="admin-st-live-meta" style="font-size: 0.78rem; color: #e2e8f0; margin-bottom: 8px;"></div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" onclick="adminExtendTakeover(5)" style="flex: 1; padding: 7px 10px; font-size: 0.8rem; background: rgba(184, 143, 105, 0.2); border: 1px solid rgba(184, 143, 105, 0.55); color: #f3dfc8;">⏱️ +5 min</button>
+                            <button type="button" onclick="adminStopTakeover()" style="flex: 1; padding: 7px 10px; font-size: 0.8rem; background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(248, 113, 113, 0.65); color: #fff;">⏹️ Liberar Ahora</button>
+                        </div>
+                    </div>
+
+                    <!-- Tipo de medio -->
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;">
+                        <button type="button" id="admin-st-type-image" onclick="adminSetTakeoverType('image')" style="padding: 8px 6px; font-size: 0.8rem; background: rgba(184, 143, 105, 0.25); border-color: var(--accent);">🖼️ Imagen</button>
+                        <button type="button" id="admin-st-type-video" onclick="adminSetTakeoverType('video')" style="padding: 8px 6px; font-size: 0.8rem; background: rgba(255,255,255,0.06);">🎬 Video</button>
+                        <button type="button" id="admin-st-type-url" onclick="adminSetTakeoverType('url')" style="padding: 8px 6px; font-size: 0.8rem; background: rgba(255,255,255,0.06);">🔗 URL / Link</button>
+                    </div>
+
+                    <div id="admin-st-input-image" style="margin-bottom: 10px;">
+                        <input type="file" id="admin-st-file-img" accept="image/*" onchange="adminHandleTakeoverImg(event)" style="width: 100%; font-size: 0.82rem;">
+                        <div id="admin-st-img-info" style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">JPG, PNG o WEBP (se detecta orientación automática).</div>
+                    </div>
+
+                    <div id="admin-st-input-video" style="display: none; margin-bottom: 10px;">
+                        <input type="file" id="admin-st-file-vid" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="adminHandleTakeoverVid(event)" style="width: 100%; font-size: 0.82rem;">
+                        <div id="admin-st-vid-info" style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">MP4 / WEBM / MOV en reproducción continua.</div>
+                    </div>
+
+                    <div id="admin-st-input-url" style="display: none; margin-bottom: 10px;">
+                        <input type="url" id="admin-st-url" placeholder="https://www.figma.com/proto/... o YouTube / Web" style="width: 100%;">
+                    </div>
+
+                    <!-- Orientación + Encuadre + Duración -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                        <div>
+                            <label style="font-size: 0.74rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Orientación</label>
+                            <select id="admin-st-orient" style="width: 100%;">
+                                <option value="horizontal">▬ Horizontal (16:9 full)</option>
+                                <option value="vertical">▮ Vertical centrado (9:16)</option>
+                                <option value="vertical_rot90">↱ Vertical rotado 90°</option>
+                                <option value="vertical_rot270">↰ Vertical rotado -90°</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.74rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Duración</label>
+                            <select id="admin-st-duration" style="width: 100%;">
+                                <option value="2">2 minutos</option>
+                                <option value="5" selected>5 minutos</option>
+                                <option value="10">10 minutos</option>
+                                <option value="15">15 minutos</option>
+                                <option value="30">30 minutos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px;">
+                        <select id="admin-st-fit" style="width: 100%;">
+                            <option value="contain" selected>Encuadre: Completo sin recortar (Contain)</option>
+                            <option value="cover">Encuadre: Llenar pantalla (Cover)</option>
+                        </select>
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #cbd5e1; white-space: nowrap; cursor: pointer;">
+                            <input type="checkbox" id="admin-st-muted" checked style="width: auto;"> Mute
+                        </label>
+                    </div>
+
+                    <button type="button" id="admin-st-start-btn" onclick="adminStartTakeover()" style="width: 100%; background: var(--accent); color: #081119; font-weight: 800; padding: 10px;">
+                        📺 Proyectar Full-Screen Ahora
+                    </button>
+                </div>
+
                 <!-- MEDIA PLAYER CONTROL -->
                 <div class="card">
                     <h2>📺 Playlist de YouTube</h2>
@@ -538,7 +624,14 @@
 
     <script type="module">
         import { initFirebase } from './firebase-config.js';
-        import { setDoc, getDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import {
+            compressImageForTakeover,
+            startScreenTakeover,
+            extendScreenTakeover,
+            stopScreenTakeover,
+            formatRemainingTime
+        } from './screen-takeover.js';
+        import { setDoc, getDoc, doc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         let db = null;
         let dbDocRef = null;
@@ -603,6 +696,13 @@
 
             renderLists(); 
             renderGallery(); 
+
+            // Escuchar en tiempo real el estado de Prueba de Pantalla
+            onSnapshot(docRef, (liveSnap) => {
+                if (liveSnap.exists()) {
+                    syncAdminTakeoverUI(liveSnap.data().screenTakeover);
+                }
+            });
         }).catch(err => {
             console.error(err);
         });
@@ -610,13 +710,150 @@
         async function saveToFirebase() {
             if (dbDocRef) {
                 try {
-                    await setDoc(dbDocRef, globalState, { merge: true });
+                    const { screenTakeover, ...safeState } = globalState;
+                    await setDoc(dbDocRef, safeState, { merge: true });
                 } catch (e) {
                     console.error("Firebase Save Error:", e);
                     throw e;
                 }
             }
         }
+
+        // --- PRUEBA DE PANTALLA (PROYECCIÓN TEMPORAL FULL-SCREEN) ---
+        let adminStType = 'image';
+        let adminStImgDataUrl = null;
+        let adminStImgLabel = '';
+        let adminStVidFile = null;
+        let adminActiveTakeover = null;
+        let adminTakeoverTimer = null;
+
+        function syncAdminTakeoverUI(takeover) {
+            const box = document.getElementById('admin-st-live-box');
+            const pill = document.getElementById('admin-st-pill');
+            const countEl = document.getElementById('admin-st-countdown');
+            const metaEl = document.getElementById('admin-st-live-meta');
+            if (!box || !pill) return;
+
+            if (adminTakeoverTimer) {
+                clearInterval(adminTakeoverTimer);
+                adminTakeoverTimer = null;
+            }
+
+            if (!takeover || !takeover.active || !takeover.expiresAt || takeover.expiresAt <= Date.now()) {
+                adminActiveTakeover = null;
+                box.style.display = 'none';
+                pill.textContent = 'En espera';
+                pill.style.background = 'rgba(148, 163, 184, 0.15)';
+                pill.style.color = '#cbd5e1';
+                pill.style.borderColor = 'rgba(148, 163, 184, 0.3)';
+                return;
+            }
+
+            adminActiveTakeover = takeover;
+            box.style.display = 'block';
+            pill.textContent = '🔴 En Vivo';
+            pill.style.background = 'rgba(239, 68, 68, 0.25)';
+            pill.style.color = '#fca5a5';
+            pill.style.borderColor = 'rgba(248, 113, 113, 0.6)';
+
+            const orientNames = {
+                horizontal: 'Horizontal 16:9',
+                vertical: 'Vertical centrado 9:16',
+                vertical_rot90: 'Vertical rotado 90°',
+                vertical_rot270: 'Vertical rotado -90°'
+            };
+            metaEl.innerHTML = `<strong>${takeover.label || 'Prueba de pantalla'}</strong> · ${orientNames[takeover.orientation] || 'Horizontal'} · Por: <strong>${takeover.startedBy || 'Admin'}</strong>`;
+
+            const tick = () => {
+                if (!adminActiveTakeover || adminActiveTakeover.expiresAt <= Date.now()) {
+                    syncAdminTakeoverUI(null);
+                    return;
+                }
+                countEl.textContent = formatRemainingTime(adminActiveTakeover.expiresAt);
+            };
+            tick();
+            adminTakeoverTimer = setInterval(tick, 1000);
+        }
+
+        window.adminSetTakeoverType = function (type) {
+            adminStType = type;
+            ['image', 'video', 'url'].forEach(t => {
+                const btn = document.getElementById(`admin-st-type-${t}`);
+                const panel = document.getElementById(`admin-st-input-${t}`);
+                if (btn) {
+                    btn.style.background = t === type ? 'rgba(184, 143, 105, 0.25)' : 'rgba(255,255,255,0.06)';
+                    btn.style.borderColor = t === type ? 'var(--accent)' : 'var(--glass-border)';
+                }
+                if (panel) panel.style.display = t === type ? 'block' : 'none';
+            });
+        };
+
+        window.adminHandleTakeoverImg = async function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            adminStImgLabel = file.name;
+            const infoEl = document.getElementById('admin-st-img-info');
+            infoEl.textContent = 'Optimizando imagen...';
+            try {
+                const res = await compressImageForTakeover(file);
+                adminStImgDataUrl = res.dataUrl;
+                infoEl.textContent = `✓ ${res.width}×${res.height} (${res.isVertical ? 'Vertical' : 'Horizontal'}) • ${res.approxKb} KB`;
+                document.getElementById('admin-st-orient').value = res.isVertical ? 'vertical' : 'horizontal';
+            } catch (err) {
+                alert(err.message || 'No se pudo procesar la imagen.');
+                adminStImgDataUrl = null;
+                infoEl.textContent = 'Error al procesar imagen.';
+            }
+        };
+
+        window.adminHandleTakeoverVid = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            adminStVidFile = file;
+            const mb = (file.size / (1024 * 1024)).toFixed(2);
+            document.getElementById('admin-st-vid-info').textContent = `✓ ${file.name} (${mb} MB)`;
+        };
+
+        window.adminStartTakeover = async function () {
+            if (!db || !dbDocRef) return alert("Conectando a Firebase...");
+            const btn = document.getElementById('admin-st-start-btn');
+            btn.disabled = true;
+            btn.textContent = 'Preparando proyección...';
+            try {
+                await startScreenTakeover({
+                    db,
+                    docRef: dbDocRef,
+                    mediaType: adminStType,
+                    imageDataUrl: adminStImgDataUrl,
+                    videoFile: adminStVidFile,
+                    rawUrl: document.getElementById('admin-st-url').value,
+                    orientation: document.getElementById('admin-st-orient').value,
+                    fit: document.getElementById('admin-st-fit').value,
+                    muted: document.getElementById('admin-st-muted').checked,
+                    durationMinutes: Number(document.getElementById('admin-st-duration').value) || 5,
+                    startedBy: loggedInUser ? `${loggedInUser.name} (${loggedInUser.role})` : 'Admin',
+                    label: adminStType === 'image' ? adminStImgLabel : (adminStType === 'video' && adminStVidFile ? adminStVidFile.name : ''),
+                    onProgress: (msg) => { btn.textContent = msg; }
+                });
+                btn.textContent = '✓ ¡Proyectando en TV!';
+                setTimeout(() => { btn.textContent = '📺 Proyectar Full-Screen Ahora'; }, 2000);
+            } catch (err) {
+                alert(err.message || 'No se pudo iniciar la proyección.');
+                btn.textContent = '📺 Proyectar Full-Screen Ahora';
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.adminExtendTakeover = async function (mins) {
+            if (!dbDocRef || !adminActiveTakeover) return;
+            await extendScreenTakeover({ docRef: dbDocRef, currentTakeover: adminActiveTakeover, extraMinutes: mins });
+        };
+
+        window.adminStopTakeover = async function () {
+            if (!dbDocRef) return;
+            await stopScreenTakeover({ db, docRef: dbDocRef });
+        };
 
         // --- EXPORT TO WINDOW FOR HTML ONCLICK ---
         window.login = function login() {
