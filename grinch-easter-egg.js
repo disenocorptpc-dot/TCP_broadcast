@@ -5,7 +5,19 @@
 
 const ASSETS = {
     arriba: './assets/grinch/letrero-arriba.webp',
-    lateral: './assets/grinch/letrero-lateral.webp'
+    lateral: './assets/grinch/letrero-lateral.webp',
+    enchufe: './assets/grinch/apagon-enchufe.webp'
+};
+
+const FINALE_555_CONFIG = {
+    hour: 17,
+    minute: 55,
+    durationMs: 300000, // 5 minutos completos (5:55 PM -> 6:00 PM)
+    badge: '⚡ 5:55 PM · SEÑAL INTERRUMPIDA',
+    titlePre: '¡FELIZ ',
+    titleAccent: 'NO',
+    titlePost: ' NAVIDAD!',
+    subtitle: 'Oficina desconectada · Ya váyanse a disfrutar la noche.'
 };
 
 const POSES = ['arriba', 'lateral-der', 'lateral-izq'];
@@ -28,10 +40,14 @@ const FREQ_RANGES_MS = {
 function getUrlOverride() {
     try {
         const params = new URLSearchParams(window.location.search);
+        const test555 = (params.get('grinch555') || '').toLowerCase();
+        if (test555 === '1' || test555 === 'true' || test555 === 'on') {
+            return { mode: 'on', frequency: null, instant: false, test555: true };
+        }
         const val = (params.get('grinch') || '').toLowerCase();
-        if (val === 'demo') return { mode: 'on', frequency: 'demo', instant: true };
-        if (val === '1' || val === 'true' || val === 'on') return { mode: 'on', frequency: null, instant: true };
-        if (val === '0' || val === 'false' || val === 'off') return { mode: 'off', frequency: null, instant: false };
+        if (val === 'demo') return { mode: 'on', frequency: 'demo', instant: true, test555: false };
+        if (val === '1' || val === 'true' || val === 'on') return { mode: 'on', frequency: null, instant: true, test555: false };
+        if (val === '0' || val === 'false' || val === 'off') return { mode: 'off', frequency: null, instant: false, test555: false };
     } catch (_) { /* noop */ }
     return null;
 }
@@ -63,7 +79,12 @@ class GrinchEasterEggEngine {
         this.poseIndex = 0;
         this.msgIndex = 0;
         this.lastTriggerAt = 0;
+        this.lastFinaleTriggerAt = 0;
         this.preloaded = false;
+        this.finaleActive = false;
+        this.finaleClockTimer = null;
+        this.finaleEl = null;
+        this.finaleCleanupTimer = null;
     }
 
     init(initialMode = 'off', initialFrequency = 'frequent') {
@@ -71,7 +92,7 @@ class GrinchEasterEggEngine {
         this.setConfig({ mode: initialMode, frequency: initialFrequency });
     }
 
-    setConfig({ mode, frequency, messages, triggerAt } = {}) {
+    setConfig({ mode, frequency, messages, triggerAt, finale555At } = {}) {
         const urlOverride = getUrlOverride();
 
         if (mode === 'on' || mode === 'off') {
@@ -94,6 +115,10 @@ class GrinchEasterEggEngine {
             if (!this.running) {
                 this._start(Boolean(urlOverride && urlOverride.instant));
             }
+            if (urlOverride && urlOverride.test555 && !this._test555Scheduled) {
+                this._test555Scheduled = true;
+                setTimeout(() => this.triggerFinale555(), 1800);
+            }
         } else if (this.running) {
             this._stop();
         }
@@ -105,6 +130,16 @@ class GrinchEasterEggEngine {
             this.lastTriggerAt = ts;
             if (ageMs < 15000 && effectiveMode === 'on') {
                 this.trigger();
+            }
+        }
+
+        // Disparo manual de respaldo del Apagón 5:55 PM desde admin.html
+        const fts = Number(finale555At) || 0;
+        if (fts > this.lastFinaleTriggerAt) {
+            const ageMs = Date.now() - fts;
+            this.lastFinaleTriggerAt = fts;
+            if (ageMs < 20000) {
+                this.triggerFinale555();
             }
         }
     }
@@ -190,6 +225,173 @@ class GrinchEasterEggEngine {
                 80%  { transform: translateX(-1%) rotate(-0.3deg); }
                 100% { transform: translateX(-108%) rotate(-3.5deg); }
             }
+
+            /* === CIERRE ESPECIAL 5:55 PM — EL APAGÓN DEL ENCHUFE (5 MINUTOS) === */
+            #tpc-grinch-finale {
+                position: fixed;
+                inset: 0;
+                z-index: 620;
+                pointer-events: none;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: opacity 1.2s ease;
+            }
+            #tpc-grinch-finale.fading-out {
+                opacity: 0;
+            }
+            .grinch-blackout-bg {
+                position: absolute;
+                inset: 0;
+                background: #000000;
+                opacity: 0;
+                animation: grinchFlickerBlackout 2.8s linear forwards;
+            }
+            @keyframes grinchFlickerBlackout {
+                0%    { opacity: 0; }
+                5%    { opacity: 0.96; }
+                9%    { opacity: 0.08; }
+                15%   { opacity: 0.98; }
+                20%   { opacity: 0.15; }
+                25%   { opacity: 0.95; }
+                30%   { opacity: 0.04; }
+                38%   { opacity: 0.98; }
+                44%   { opacity: 0.22; }
+                50%   { opacity: 1; }
+                56%   { opacity: 0.12; }
+                63%   { opacity: 1; }
+                69%   { opacity: 0.35; }
+                75%   { opacity: 1; }
+                81%   { opacity: 0.18; }
+                88%   { opacity: 1; }
+                100%  { opacity: 1; }
+            }
+            .grinch-finale-stage {
+                position: relative;
+                width: 100vw;
+                height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                padding: 4vw 6vw;
+                box-sizing: border-box;
+            }
+            .grinch-finale-hand {
+                position: absolute;
+                left: -2vw;
+                bottom: -3vh;
+                width: min(56vw, 84vh);
+                max-width: 960px;
+                transform-origin: bottom left;
+                filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.95));
+                opacity: 0;
+                animation:
+                    grinchPlugEnter 1.3s cubic-bezier(0.22, 1, 0.36, 1) 3.0s forwards,
+                    grinchPlugFloat 6.5s ease-in-out 4.3s infinite;
+            }
+            .grinch-finale-hand img {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+            @keyframes grinchPlugEnter {
+                0%   { transform: translate(-42%, 46%) rotate(-12deg) scale(0.92); opacity: 0; }
+                100% { transform: translate(0%, 0%) rotate(0deg) scale(1); opacity: 1; }
+            }
+            @keyframes grinchPlugFloat {
+                0%   { transform: translate(0%, 0%) rotate(0deg) scale(1); }
+                35%  { transform: translate(1.0%, -1.4%) rotate(-1.1deg) scale(1.008); }
+                70%  { transform: translate(0.2%, 0.8%) rotate(1.1deg) scale(1); }
+                100% { transform: translate(0%, 0%) rotate(0deg) scale(1); }
+            }
+            .grinch-plug-sparks {
+                position: absolute;
+                left: 59%;
+                top: 76%;
+                width: 120px;
+                height: 120px;
+                pointer-events: none;
+            }
+            .grinch-spark {
+                position: absolute;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #fde68a;
+                box-shadow: 0 0 14px 4px rgba(251, 191, 36, 0.9);
+                opacity: 0;
+                animation: grinchSparkPop 1.6s ease-out infinite;
+            }
+            .grinch-spark:nth-child(1) { left: 40%; top: 35%; animation-delay: 0.1s; --dx: -36px; --dy: -24px; }
+            .grinch-spark:nth-child(2) { left: 50%; top: 45%; animation-delay: 0.55s; --dx: 42px; --dy: -18px; }
+            .grinch-spark:nth-child(3) { left: 45%; top: 55%; animation-delay: 0.95s; --dx: 28px; --dy: 38px; }
+            .grinch-spark:nth-child(4) { left: 38%; top: 50%; animation-delay: 1.25s; --dx: -32px; --dy: 32px; }
+            @keyframes grinchSparkPop {
+                0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+                20%  { opacity: 1; }
+                100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+            }
+            .grinch-finale-copy {
+                position: relative;
+                z-index: 2;
+                max-width: 48vw;
+                text-align: right;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 18px;
+                opacity: 0;
+                animation: grinchFinaleCopyEnter 1.1s cubic-bezier(0.22, 1, 0.36, 1) 3.7s forwards;
+            }
+            @keyframes grinchFinaleCopyEnter {
+                0%   { transform: translateY(28px); opacity: 0; }
+                100% { transform: translateY(0); opacity: 1; }
+            }
+            .grinch-finale-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px 18px;
+                border-radius: 9999px;
+                background: rgba(184, 143, 105, 0.14);
+                border: 1px solid rgba(184, 143, 105, 0.45);
+                color: #e6c6a2;
+                font-family: 'JetBrains Mono', 'Plus Jakarta Sans', monospace;
+                font-size: clamp(0.85rem, 1.2vw, 1.15rem);
+                font-weight: 700;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+            }
+            .grinch-finale-title {
+                margin: 0;
+                font-family: 'Plus Jakarta Sans', 'Public Sans', system-ui, sans-serif;
+                font-size: clamp(3rem, 6.2vw, 6.4rem);
+                font-weight: 900;
+                line-height: 0.98;
+                letter-spacing: -0.02em;
+                color: #f8f6ef;
+                text-shadow: 0 12px 38px rgba(0, 0, 0, 0.85);
+            }
+            .grinch-finale-title .no-accent {
+                color: #84cc16;
+                text-shadow: 0 0 32px rgba(132, 204, 22, 0.55), 0 10px 30px rgba(0, 0, 0, 0.85);
+            }
+            .grinch-finale-sub {
+                margin: 0;
+                font-family: 'Plus Jakarta Sans', 'Public Sans', system-ui, sans-serif;
+                font-size: clamp(1.15rem, 2.0vw, 2.05rem);
+                font-weight: 500;
+                line-height: 1.35;
+                color: rgba(237, 236, 228, 0.86);
+                max-width: 36ch;
+            }
+            .grinch-finale-divider {
+                width: 96px;
+                height: 3px;
+                border-radius: 999px;
+                background: linear-gradient(90deg, transparent, #B88F69);
+            }
         `;
         document.head.appendChild(style);
         this.styleEl = style;
@@ -213,16 +415,118 @@ class GrinchEasterEggEngine {
 
         const firstDelay = instantFirst ? 1500 : rand(12000, 25000);
         this._scheduleNext(firstDelay);
+        this._startFinaleClock();
     }
 
     _stop() {
         this.running = false;
         this._clearTimers();
+        this._stopFinaleClock();
+        this._clearFinale();
         this._clearActiveProp();
         if (this.layerEl && this.layerEl.parentNode) {
             this.layerEl.parentNode.removeChild(this.layerEl);
         }
         this.layerEl = null;
+    }
+
+    _startFinaleClock() {
+        if (this.finaleClockTimer) return;
+        this.finaleClockTimer = setInterval(() => {
+            if (!this.running || this.finaleActive) return;
+            const now = new Date();
+            // Solo dispara automáticamente hoy 24 de diciembre a las 17:55 (hora local de la TV)
+            if (
+                now.getMonth() === 11 &&
+                now.getDate() === 24 &&
+                now.getHours() === FINALE_555_CONFIG.hour &&
+                now.getMinutes() === FINALE_555_CONFIG.minute
+            ) {
+                const key = `tpc_grinch_555_${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+                try {
+                    if (sessionStorage.getItem(key)) return;
+                    sessionStorage.setItem(key, '1');
+                } catch (_) { /* noop */ }
+                this.triggerFinale555();
+            }
+        }, 1000);
+    }
+
+    _stopFinaleClock() {
+        if (this.finaleClockTimer) {
+            clearInterval(this.finaleClockTimer);
+            this.finaleClockTimer = null;
+        }
+    }
+
+    _clearFinale() {
+        this.finaleActive = false;
+        if (this.finaleCleanupTimer) {
+            clearTimeout(this.finaleCleanupTimer);
+            this.finaleCleanupTimer = null;
+        }
+        if (this.finaleEl && this.finaleEl.parentNode) {
+            this.finaleEl.parentNode.removeChild(this.finaleEl);
+        }
+        this.finaleEl = null;
+    }
+
+    triggerFinale555() {
+        if (isBlockedByOverlay()) return;
+        this._preloadAssets();
+        this._injectStyles();
+        this._clearActiveProp();
+        this._clearFinale();
+
+        this.finaleActive = true;
+        const durationMs = FINALE_555_CONFIG.durationMs;
+
+        const root = document.createElement('div');
+        root.id = 'tpc-grinch-finale';
+        root.setAttribute('aria-hidden', 'true');
+        root.innerHTML = `
+            <div class="grinch-blackout-bg"></div>
+            <div class="grinch-finale-stage">
+                <div class="grinch-finale-hand">
+                    <img src="${ASSETS.enchufe}" alt="">
+                    <div class="grinch-plug-sparks">
+                        <span class="grinch-spark"></span>
+                        <span class="grinch-spark"></span>
+                        <span class="grinch-spark"></span>
+                        <span class="grinch-spark"></span>
+                    </div>
+                </div>
+                <div class="grinch-finale-copy">
+                    <div class="grinch-finale-badge">${FINALE_555_CONFIG.badge}</div>
+                    <h1 class="grinch-finale-title">${FINALE_555_CONFIG.titlePre}<span class="no-accent">${FINALE_555_CONFIG.titleAccent}</span>${FINALE_555_CONFIG.titlePost}</h1>
+                    <div class="grinch-finale-divider"></div>
+                    <p class="grinch-finale-sub">${FINALE_555_CONFIG.subtitle}</p>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(root);
+        this.finaleEl = root;
+
+        const guard = setInterval(() => {
+            if (isBlockedByOverlay()) {
+                clearInterval(guard);
+                this._clearFinale();
+            }
+        }, 300);
+
+        this.finaleCleanupTimer = setTimeout(() => {
+            clearInterval(guard);
+            if (this.finaleEl) {
+                this.finaleEl.classList.add('fading-out');
+                setTimeout(() => {
+                    this._clearFinale();
+                    if (this.running) this._scheduleNext();
+                }, 1300);
+            } else {
+                this._clearFinale();
+                if (this.running) this._scheduleNext();
+            }
+        }, durationMs);
     }
 
     _clearTimers() {
@@ -269,7 +573,7 @@ class GrinchEasterEggEngine {
             this._mountLayer();
         }
 
-        if (isBlockedByOverlay()) {
+        if (isBlockedByOverlay() || this.finaleActive) {
             this._clearActiveProp();
             this._scheduleNext(15000);
             return;

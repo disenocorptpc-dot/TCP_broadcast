@@ -592,6 +592,7 @@
                                 <option value="subtle">Ritmo: Sutil (2–4 min)</option>
                             </select>
                             <button type="button" id="btn-grinch-now" onclick="triggerGrinchNow()" style="width: auto; padding: 9px 14px; font-size: 0.82rem; border-radius: 8px; background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.4); cursor: pointer;">👋 Asomar ahora</button>
+                            <button type="button" id="btn-grinch-555" onclick="triggerGrinch555Now()" style="width: auto; padding: 9px 14px; font-size: 0.82rem; border-radius: 8px; background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); cursor: pointer;">⚡ Apagón 5:55 ahora</button>
                         </div>
                     </div>
                     <div style="margin-top: 12px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
@@ -712,7 +713,8 @@
                 "HOY NO HAY SANTA… SOLO ENTREGABLES",
                 "MENOS PONCHE, MÁS PULSE"
             ],
-            grinchTriggerAt: 0
+            grinchTriggerAt: 0,
+            grinchFinale555At: 0
         };
 
         let imageCache = {}; // Cache local para que no reescriba Base64 en el master doc
@@ -1607,6 +1609,16 @@
                 await saveToFirebase();
             } catch (e) {
                 alert('No se pudo disparar la aparición: ' + e.message);
+            }
+        }
+
+        window.triggerGrinch555Now = async function triggerGrinch555Now() {
+            if (!confirm('¿Disparar el Apagón de "¡FELIZ NO NAVIDAD!" (5 min en negro) ahora mismo en la pantalla?')) return;
+            globalState.grinchFinale555At = Date.now();
+            try {
+                await saveToFirebase();
+            } catch (e) {
+                alert('No se pudo disparar el apagón: ' + e.message);
             }
         }
 
