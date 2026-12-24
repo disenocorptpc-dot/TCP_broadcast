@@ -311,10 +311,14 @@ class GrinchEasterEggEngine {
 
     _spawnArriba(durationMs, message) {
         const vw = window.innerWidth;
-        const width = Math.round(Math.min(Math.max(vw * 0.28, 320), 470));
+        const vh = window.innerHeight;
+        // Casi toda la pantalla (aspect ratio de letrero-arriba.webp ≈ 960x660 -> 0.6875)
+        const maxByHeight = (vh * 0.88) / 0.6875;
+        const width = Math.round(Math.min(vw * 0.82, maxByHeight));
 
-        // Evitar el logo de la esquina superior izquierda
-        const leftPx = rand(vw * 0.28, Math.max(vw * 0.30, vw - width - 48));
+        const baseLeft = (vw - width) / 2;
+        const jitter = Math.min(vw * 0.04, Math.max(0, baseLeft - 16));
+        const leftPx = Math.max(16, Math.min(vw - width - 16, baseLeft + rand(-jitter, jitter)));
 
         const wrap = document.createElement('div');
         wrap.className = 'grinch-prop';
@@ -336,7 +340,7 @@ class GrinchEasterEggEngine {
         textBox.style.width = '78%';
         textBox.style.top = '61%';
         textBox.style.height = '31%';
-        textBox.style.fontSize = `${Math.round(Math.max(13, Math.min(20, width * 0.044)))}px`;
+        textBox.style.fontSize = `${Math.round(Math.max(22, Math.min(56, width * 0.044)))}px`;
         textBox.innerHTML = `<span>${this._formatMessageHtml(message)}</span>`;
         wrap.appendChild(textBox);
 
@@ -346,14 +350,17 @@ class GrinchEasterEggEngine {
     _spawnLateral(side, durationMs, message) {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const width = Math.round(Math.min(Math.max(vw * 0.32, 360), 540));
+        // Casi toda la pantalla (aspect ratio de letrero-lateral.webp ≈ 1020x680 -> 0.6667)
+        const maxByHeight = (vh * 0.88) / 0.6667;
+        const width = Math.round(Math.min(vw * 0.88, maxByHeight));
+        const estHeight = width * 0.6667;
 
-        // Alinear verticalmente en zona media-alta para no tapar el ticker inferior
-        const topPx = rand(vh * 0.16, Math.max(vh * 0.18, vh * 0.44));
+        // Centrado verticalmente para que quepa completo en pantalla
+        const topPx = Math.max(12, Math.round((vh - estHeight) / 2));
 
         const wrap = document.createElement('div');
         wrap.className = 'grinch-prop';
-        wrap.style.top = `${Math.round(topPx)}px`;
+        wrap.style.top = `${topPx}px`;
         wrap.style.width = `${width}px`;
 
         const img = document.createElement('img');
@@ -365,7 +372,7 @@ class GrinchEasterEggEngine {
         textBox.style.top = '17%';
         textBox.style.height = '29%';
         textBox.style.width = '62%';
-        textBox.style.fontSize = `${Math.round(Math.max(13, Math.min(20, width * 0.037)))}px`;
+        textBox.style.fontSize = `${Math.round(Math.max(22, Math.min(54, width * 0.037)))}px`;
         textBox.innerHTML = `<span>${this._formatMessageHtml(message)}</span>`;
 
         if (side === 'right') {
