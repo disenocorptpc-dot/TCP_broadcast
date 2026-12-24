@@ -2040,7 +2040,11 @@
     <script type="module">
         import { initFirebase } from './firebase-config.js';
         import { loadTakeoverMediaSource, stopScreenTakeover } from './screen-takeover.js';
+        import { christmasSnow } from './christmas-snow.js';
         import { onSnapshot, getDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Modo Navideño (nieve atmosférica + acumulación en bordes de cajas; auto Dic 1 – Ene 6)
+        christmasSnow.init('auto');
 
         let db = null;
         let imageCache = {};
@@ -3841,6 +3845,9 @@
 
                     // Disparador de Proyección Temporal / Prueba de Pantalla (Full-Screen limpio)
                     applyScreenTakeover(data.screenTakeover);
+
+                    // Sincronizar Modo Navideño en vivo ('auto' | 'on' | 'off')
+                    christmasSnow.setMode(data.christmasMode || 'auto');
 
                     // Disparador de Celebraciones (Confeti)
                     if (data.celebration && data.celebration.timestamp > lastCelebrationTime) {
