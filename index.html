@@ -2041,10 +2041,13 @@
         import { initFirebase } from './firebase-config.js';
         import { loadTakeoverMediaSource, stopScreenTakeover } from './screen-takeover.js';
         import { christmasSnow } from './christmas-snow.js';
+        import { grinchEgg } from './grinch-easter-egg.js';
         import { onSnapshot, getDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // Modo Navideño (nieve atmosférica + acumulación en bordes de cajas; auto Dic 1 – Ene 6)
         christmasSnow.init('auto');
+        // Guiño Navideño Temporal (encendido por defecto; apagable en vivo desde Admin o con ?grinch=0)
+        grinchEgg.init('on', 'frequent');
 
         let db = null;
         let imageCache = {};
@@ -3848,6 +3851,14 @@
 
                     // Sincronizar Modo Navideño en vivo ('auto' | 'on' | 'off')
                     christmasSnow.setMode(data.christmasMode || 'auto');
+
+                    // Sincronizar Guiño Grinch Temporal ('on' | 'off' + frecuencia + frases + disparo manual)
+                    grinchEgg.setConfig({
+                        mode: data.grinchMode || 'on',
+                        frequency: data.grinchFrequency || 'frequent',
+                        messages: Array.isArray(data.grinchMessages) ? data.grinchMessages : undefined,
+                        triggerAt: data.grinchTriggerAt || 0
+                    });
 
                     // Disparador de Celebraciones (Confeti)
                     if (data.celebration && data.celebration.timestamp > lastCelebrationTime) {

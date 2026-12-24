@@ -577,6 +577,32 @@
                     </div>
                 </div>
 
+                <!-- GRINCH EASTER EGG CONTROL -->
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <h2 style="margin-bottom: 4px;">🎄 Guiño Grinch con Letreros (Temporal)</h2>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Asoma de vez en cuando las manos 3D verdes sosteniendo letreros con mensajes rotativos. Se pausa automáticamente en alertas o takeovers.</p>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <button type="button" id="btn-grinch-on" onclick="setGrinchMode('on')" style="width: auto; padding: 9px 14px; font-size: 0.82rem; border-radius: 8px; background: rgba(255,255,255,0.08); color: #EDECE4; border: 1px solid rgba(255,255,255,0.16); cursor: pointer;">😈 Encendido</button>
+                            <button type="button" id="btn-grinch-off" onclick="setGrinchMode('off')" style="width: auto; padding: 9px 14px; font-size: 0.82rem; border-radius: 8px; background: rgba(255,255,255,0.08); color: #EDECE4; border: 1px solid rgba(255,255,255,0.16); cursor: pointer;">Apagado</button>
+                            <select id="grinch-freq-select" onchange="setGrinchFrequency(this.value)" style="padding: 9px 12px; font-size: 0.82rem; border-radius: 8px; background: rgba(0,0,0,0.35); color: #EDECE4; border: 1px solid rgba(255,255,255,0.16); cursor: pointer;">
+                                <option value="frequent">Ritmo: Frecuente (45–90s)</option>
+                                <option value="subtle">Ritmo: Sutil (2–4 min)</option>
+                            </select>
+                            <button type="button" id="btn-grinch-now" onclick="triggerGrinchNow()" style="width: auto; padding: 9px 14px; font-size: 0.82rem; border-radius: 8px; background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.4); cursor: pointer;">👋 Asomar ahora</button>
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 260px;">
+                            <label for="grinch-messages-input" style="display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px;">Frases de los letreros (una por línea):</label>
+                            <textarea id="grinch-messages-input" rows="3" style="width: 100%; padding: 10px 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-main); font-family: inherit; font-size: 0.82rem; resize: vertical;"></textarea>
+                        </div>
+                        <button type="button" onclick="saveGrinchMessages()" style="width: auto; padding: 10px 16px; font-size: 0.82rem; border-radius: 8px; background: var(--accent); color: #081119; font-weight: 700; cursor: pointer;">Guardar frases</button>
+                    </div>
+                </div>
+
                 <!-- CELEBRATION / CONFETTI CONTROL -->
                 <div class="card" style="grid-column: 1 / -1;">
                     <h2>🎊 Celebración en Pantalla Completa</h2>
@@ -675,7 +701,18 @@
             birthday: { name: "", dept: "" },
             celebration: { msg: "", timestamp: 0 },
             emergencyAlert: { active: false, timestamp: 0 },
-            christmasMode: "auto"
+            christmasMode: "auto",
+            grinchMode: "on",
+            grinchFrequency: "frequent",
+            grinchMessages: [
+                "¡A TRABAJAR! NO HAY NAVIDAD SIN PULSE",
+                "¿YA ACTUALIZASTE PULSE… O ME ROBO LA POSADA?",
+                "CERO VILLANCICOS HASTA CERRAR TU ODP",
+                "¿SE VAN TEMPRANO? PRIMERO SUBAN A PULSE",
+                "HOY NO HAY SANTA… SOLO ENTREGABLES",
+                "MENOS PONCHE, MÁS PULSE"
+            ],
+            grinchTriggerAt: 0
         };
 
         let imageCache = {}; // Cache local para que no reescriba Base64 en el master doc
@@ -719,9 +756,11 @@
                     const liveData = liveSnap.data();
                     syncAdminTakeoverUI(liveData.screenTakeover);
                     syncChristmasModeUI(liveData.christmasMode || 'auto');
+                    syncGrinchModeUI(liveData.grinchMode || 'on', liveData.grinchFrequency || 'frequent', liveData.grinchMessages);
                 }
             });
             syncChristmasModeUI(globalState.christmasMode || 'auto');
+            syncGrinchModeUI(globalState.grinchMode || 'on', globalState.grinchFrequency || 'frequent', globalState.grinchMessages);
         }).catch(err => {
             console.error(err);
         });
@@ -1478,6 +1517,96 @@
                 await saveToFirebase();
             } catch (e) {
                 alert('No se pudo guardar el modo navideño: ' + e.message);
+            }
+        }
+
+        // ==========================
+        //  GUIÑO GRINCH (TEMPORAL)
+        // ==========================
+        function syncGrinchModeUI(mode, freq, messages) {
+            const active = mode === 'on' ? 'on' : 'off';
+            const frequency = freq === 'subtle' ? 'subtle' : 'frequent';
+            globalState.grinchMode = active;
+            globalState.grinchFrequency = frequency;
+            if (Array.isArray(messages) && messages.length > 0) {
+                globalState.grinchMessages = messages;
+            }
+
+            const buttons = {
+                on: document.getElementById('btn-grinch-on'),
+                off: document.getElementById('btn-grinch-off')
+            };
+            Object.entries(buttons).forEach(([key, btn]) => {
+                if (!btn) return;
+                const isSelected = key === active;
+                btn.style.background = isSelected
+                    ? (key === 'off' ? 'rgba(239, 68, 68, 0.25)' : '#4ade80')
+                    : 'rgba(255,255,255,0.08)';
+                btn.style.color = isSelected
+                    ? (key === 'off' ? '#fca5a5' : '#081119')
+                    : '#EDECE4';
+                btn.style.borderColor = isSelected
+                    ? (key === 'off' ? 'rgba(239, 68, 68, 0.55)' : '#4ade80')
+                    : 'rgba(255,255,255,0.16)';
+                btn.style.fontWeight = isSelected ? '800' : '600';
+            });
+
+            const select = document.getElementById('grinch-freq-select');
+            if (select) select.value = frequency;
+
+            const textarea = document.getElementById('grinch-messages-input');
+            if (textarea && document.activeElement !== textarea && Array.isArray(globalState.grinchMessages)) {
+                textarea.value = globalState.grinchMessages.join('\n');
+            }
+        }
+
+        window.saveGrinchMessages = async function saveGrinchMessages() {
+            const textarea = document.getElementById('grinch-messages-input');
+            if (!textarea) return;
+            const lines = textarea.value.split('\n').map(s => s.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                alert('Escribe al menos una frase para los letreros.');
+                return;
+            }
+            globalState.grinchMessages = lines;
+            try {
+                await saveToFirebase();
+                alert('Frases del Grinch guardadas en vivo.');
+            } catch (e) {
+                alert('No se pudieron guardar las frases: ' + e.message);
+            }
+        }
+
+        window.setGrinchMode = async function setGrinchMode(mode) {
+            const normalized = mode === 'on' ? 'on' : 'off';
+            globalState.grinchMode = normalized;
+            syncGrinchModeUI(normalized, globalState.grinchFrequency);
+            try {
+                await saveToFirebase();
+            } catch (e) {
+                alert('No se pudo guardar el modo Grinch: ' + e.message);
+            }
+        }
+
+        window.setGrinchFrequency = async function setGrinchFrequency(freq) {
+            const normalized = freq === 'subtle' ? 'subtle' : 'frequent';
+            globalState.grinchFrequency = normalized;
+            syncGrinchModeUI(globalState.grinchMode, normalized);
+            try {
+                await saveToFirebase();
+            } catch (e) {
+                alert('No se pudo guardar la frecuencia del Grinch: ' + e.message);
+            }
+        }
+
+        window.triggerGrinchNow = async function triggerGrinchNow() {
+            globalState.grinchMode = 'on';
+            globalState.grinchTriggerAt = Date.now();
+            syncGrinchModeUI('on', globalState.grinchFrequency);
+            try {
+                await saveToFirebase();
+            } catch (e) {
+                alert('No se pudo disparar la aparición: ' + e.message);
             }
         }
 
